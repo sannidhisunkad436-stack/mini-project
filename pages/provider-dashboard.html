@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Provider Dashboard – ServiceMatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" role="navigation">
+  <a href="../index.html" class="logo">ServiceMatch</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <span id="nav-user-name" class="nav-user-name"></span>
+    <button onclick="logout()" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;">Logout</button>
+  </div>
+</nav>
+
+<!-- DASHBOARD HEADER -->
+<div class="dashboard-header">
+  <h1 id="dash-welcome">Welcome!</h1>
+  <p id="dash-business"></p>
+  <span class="role-badge">Service Provider</span>
+  <span id="dash-verification" class="status-badge" style="margin-left:10px;"></span>
+</div>
+
+<!-- DASHBOARD BODY -->
+<div class="dashboard-body">
+
+  <!-- STAT CARDS -->
+  <div class="stat-cards">
+    <div class="stat-card">
+      <span class="stat-number" id="stat-incoming">0</span>
+      <span class="stat-label">Incoming Requests</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="stat-prov-accepted">0</span>
+      <span class="stat-label">Accepted</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="stat-prov-completed">0</span>
+      <span class="stat-label">Completed</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="stat-prov-rating">—</span>
+      <span class="stat-label">My Rating</span>
+    </div>
+  </div>
+
+  <!-- TAB NAVIGATION -->
+  <div class="dash-tabs" role="tablist">
+    <button class="dash-tab active" data-tab="prov-requests">📋 Incoming Requests</button>
+    <button class="dash-tab"        data-tab="prov-profile" >👤 My Profile</button>
+    <button class="dash-tab"        data-tab="prov-avail"  >📅 Availability</button>
+  </div>
+
+  <!-- ============================================
+       TAB 1: INCOMING REQUESTS (FR20)
+  ============================================ -->
+  <div class="tab-panel active" id="tab-prov-requests">
+    <p class="section-heading">Incoming Service Requests</p>
+    <p class="section-subheading">
+      Accept or reject requests from customers. Mark accepted requests as completed once the service is delivered.
+      Note: FR21 — the backend prevents two confirmed bookings from overlapping.
+    </p>
+
+    <!-- Filter bar -->
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-primary"   onclick="filterProviderRequests('all')">All</button>
+      <button class="btn btn-sm btn-secondary" onclick="filterProviderRequests('pending')">Pending</button>
+      <button class="btn btn-sm btn-secondary" onclick="filterProviderRequests('accepted')">Accepted</button>
+      <button class="btn btn-sm btn-secondary" onclick="filterProviderRequests('completed')">Completed</button>
+      <button class="btn btn-sm btn-secondary" onclick="filterProviderRequests('rejected')">Rejected</button>
+    </div>
+
+    <div id="prov-requests-container">
+      <div class="empty-state"><p>Loading requests…</p></div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       TAB 2: MY PROFILE (FR7)
+  ============================================ -->
+  <div class="tab-panel" id="tab-prov-profile">
+    <p class="section-heading">My Provider Profile</p>
+    <p class="section-subheading">
+      Manage your professional profile. Verification status and customer rating are
+      set by the system — you cannot edit them directly (FR7).
+    </p>
+
+    <div class="form-card" style="max-width:640px;">
+      <h3>Profile Information</h3>
+      <form id="form-prov-profile" novalidate>
+
+        <div class="form-group">
+          <label>Business / Professional Name</label>
+          <input type="text" id="prov-business-name" name="businessName"
+                 placeholder="Your business or professional name" required />
+        </div>
+
+        <div class="form-group">
+          <label>Years of Experience</label>
+          <input type="number" id="prov-experience" name="experience"
+                 placeholder="e.g. 5" min="0" max="50" required />
+        </div>
+
+        <div class="form-group">
+          <label>Starting Price (₹)</label>
+          <input type="number" id="prov-price" name="startingPrice"
+                 placeholder="Indicative charge (must be ≥ 0)" min="0" required />
+          <small class="text-muted">FR27: Price cannot be negative.</small>
+        </div>
+
+        <div class="form-group">
+          <label>Service Location / Area</label>
+          <input type="text" id="prov-location" name="location"
+                 placeholder="City or area you serve" required />
+        </div>
+
+        <div class="form-group">
+          <label>Description of Services</label>
+          <textarea id="prov-description" name="description"
+                    placeholder="Describe what you offer, your specialisation, qualifications…"
+                    style="min-height:100px;" required></textarea>
+        </div>
+
+        <!-- Read-only fields (FR7: provider cannot edit these) -->
+        <div class="form-group">
+          <label>Verification Status
+            <span class="text-muted">(set by Admin — read only)</span>
+          </label>
+          <input type="text" id="prov-verification" name="verificationStatus"
+                 readonly style="background-color:#f1f5f9;cursor:not-allowed;" />
+        </div>
+
+        <div class="form-group">
+          <label>Customer Rating
+            <span class="text-muted">(calculated from reviews — read only)</span>
+          </label>
+          <input type="text" id="prov-rating" name="rating"
+                 readonly style="background-color:#f1f5f9;cursor:not-allowed;" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+      </form>
+
+      <div class="auth-notice" style="margin-top:16px;">
+        ⚠️ Profile changes are saved when backend API is connected (Chinmayee – Engine 1).
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       TAB 3: AVAILABILITY (FR8)
+  ============================================ -->
+  <div class="tab-panel" id="tab-prov-avail">
+    <p class="section-heading">Manage Availability</p>
+    <p class="section-subheading">
+      Add available dates and time slots so customers can find you in search results.
+      FR8: Availability is stored per date and time slot, not as a simple on/off flag.
+    </p>
+
+    <div class="availability-manager">
+      <label for="avail-date">Add Available Date</label>
+      <input type="date" id="avail-date" />
+
+      <label>Time Slot</label>
+      <select id="avail-time">
+        <option value="Morning">Morning</option>
+        <option value="Afternoon">Afternoon</option>
+        <option value="Evening">Evening</option>
+      </select>
+
+      <button class="btn btn-primary" onclick="addAvailability()" style="margin-bottom:16px;">
+        Add Slot
+      </button>
+
+      <p style="font-weight:600;font-size:13px;margin-bottom:8px;">Current Availability:</p>
+      <ul class="availability-list" id="avail-list">
+        <li style="color:#888;font-style:italic;">Loading…</li>
+      </ul>
+
+      <div class="auth-notice" style="margin-top:16px;">
+        ⚠️ Availability changes persist to the backend when API is connected (Engine 1).
+        Currently stored locally in this session.
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .dashboard-body -->
+
+<footer class="footer">
+  <p>&copy; 2026 <span>ServiceMatch</span> &nbsp;|&nbsp; Provider Dashboard</p>
+</footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/provider.js"></script>
+</body>
+</html>

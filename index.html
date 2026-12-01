@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ===========================================================
+       ServiceMatch – index.html
+       Engine 3: Interface & Access (Shrusti N Koudi)
+       Technology: Plain HTML5, CSS3, Vanilla JavaScript
+       No React, No Vite, No jQuery, No Tailwind, No Bootstrap
+  =========================================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServiceMatch – Find Trusted Service Providers</title>
+  <meta name="description"
+        content="ServiceMatch: Search, compare and book trusted local service providers across categories." />
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+        rel="stylesheet" />
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+<!-- =============================================================
+     NAVIGATION BAR
+     Navbar shows Login button when no one is logged in.
+     Shows name + Dashboard + Logout when logged in.
+     State is managed by updateNavbar() in script.js.
+============================================================= -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <a href="index.html" class="logo" aria-label="ServiceMatch home">ServiceMatch</a>
+
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#about">About</a>
+
+    <!-- Shown when NOT logged in -->
+    <button id="nav-login-btn" class="btn btn-primary btn-sm">Login</button>
+
+    <!-- Shown when logged in (hidden by default, shown by JS) -->
+    <span id="nav-user-name" class="nav-user-name hidden"></span>
+    <a id="nav-dashboard-btn" href="#" class="btn btn-secondary btn-sm hidden">Dashboard</a>
+    <button id="nav-logout-btn" class="btn btn-sm hidden"
+            style="background:#fee2e2;color:#991b1b;">Logout</button>
+  </div>
+</nav>
+
+
+<!-- =============================================================
+     HERO SECTION  (FR: home page)
+============================================================= -->
+<section class="hero" id="home">
+  <h1>Find the Right Service Provider</h1>
+  <p>
+    Discover, compare and choose trusted service providers<br />
+    ranked by relevance, ratings, experience and availability.
+  </p>
+  <a href="#search" class="btn btn-primary">Explore Services</a>
+</section>
+
+
+<!-- =============================================================
+     SEARCH SECTION
+     FR10: keyword + category + location + budget + date + time
+     FR11: mandatory filters (category, location, budget, availability)
+     All field values saved to localStorage on every change.
+============================================================= -->
+<section class="search-section" id="search">
+  <h2>Search for Services</h2>
+
+  <div class="search-form">
+
+    <!-- FR10: Keyword search (new field — was missing before) -->
+    <div class="form-field-full">
+      <label for="keyword">🔍 Service Keyword</label>
+      <input
+        type="text"
+        id="keyword"
+        name="keyword"
+        placeholder="e.g. plumber, tutor, photographer, electrician…"
+      />
+    </div>
+
+    <!-- Filter 1: Category (mandatory) -->
+    <div>
+      <label for="category">Service Category *</label>
+      <select id="category" name="category">
+        <option value="">Select Category</option>
+        <option value="Home Services">Home Services</option>
+        <option value="Education">Education</option>
+        <option value="Creative Services">Creative Services</option>
+        <option value="Technical Services">Technical Services</option>
+        <option value="Event Services">Event Services</option>
+      </select>
+    </div>
+
+    <!-- Selected category display -->
+    <div style="display:flex;align-items:center;">
+      <p id="selected-category-display"></p>
+    </div>
+
+    <!-- Filter 2: Location (mandatory) -->
+    <div>
+      <label for="location">Location *</label>
+      <input
+        type="text"
+        id="location"
+        name="location"
+        placeholder="e.g. Hubballi, Dharwad…"
+      />
+    </div>
+
+    <!-- Filter 3: Maximum Budget (mandatory) -->
+    <div>
+      <label for="budget">Maximum Budget (₹) *</label>
+      <input
+        type="number"
+        id="budget"
+        name="budget"
+        placeholder="Enter max budget"
+        min="1"
+      />
+    </div>
+
+    <!-- Filter 4: Required Date -->
+    <div>
+      <label for="requiredDate">Required Date</label>
+      <input type="date" id="requiredDate" name="requiredDate" />
+      <small class="text-muted" style="display:block;margin-top:4px;font-size:12px;">
+        Use the calendar icon to pick a date (display order follows your browser locale; saved as YYYY-MM-DD).
+      </small>
+    </div>
+
+    <!-- Filter 5: Preferred Time -->
+    <div>
+      <label for="preferredTime">Preferred Time</label>
+      <select id="preferredTime" name="preferredTime">
+        <option value="">Any Time</option>
+        <option value="Morning">Morning</option>
+        <option value="Afternoon">Afternoon</option>
+        <option value="Evening">Evening</option>
+      </select>
+    </div>
+
+    <!-- Search button -->
+    <button
+      type="button"
+      id="searchBtn"
+      class="btn btn-primary btn-search-submit"
+    >
+      Search Providers
+    </button>
+
+    <p class="text-muted" style="grid-column:1/3;text-align:center;font-size:12px;">
+      * Required fields. Only verified service providers appear in results (FR9).
+    </p>
+
+  </div>
+</section>
+
+
+<!-- =============================================================
+     SEARCH RESULTS SECTION
+     Hidden until the user searches. Shown by displayResults() in script.js.
+     FR16: each provider card includes a score breakdown.
+============================================================= -->
+<section class="results-section hidden" id="results-section">
+  <h2>Available Service Providers</h2>
+  <p id="results-count"></p>
+
+  <!-- Provider cards rendered here by buildProviderCard() in script.js -->
+  <div class="results-grid" id="results-container"></div>
+
+  <!-- Shown when no providers match (FR10 edge case) -->
+  <div class="hidden" id="no-results-message">
+    <p style="font-size:16px;">😔 No verified providers found matching your requirements.</p>
+    <p id="no-results-filters" style="font-size:13px;margin-top:8px;color:#555;"></p>
+    <p style="font-size:14px;margin-top:8px;color:#888;">
+      Try adjusting your keyword, location, budget, or selected date and search again.
+    </p>
+  </div>
+</section>
+
+
+<!-- =============================================================
+     CATEGORIES BROWSE SECTION
+     Static display of all 5 service categories.
+     Clicking a category fills the search dropdown.
+============================================================= -->
+<section class="categories" id="categories">
+  <h2>Explore Our Categories</h2>
+
+  <div class="category-list">
+
+    <div class="category-card"
+         onclick="document.getElementById('category').value='Home Services';
+                  document.getElementById('selected-category-display').textContent='Selected: Home Services';
+                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+      <h3>🏠 Home Services</h3>
+      <p>Plumbers, electricians, cleaners and other home maintenance professionals.</p>
+    </div>
+
+    <div class="category-card"
+         onclick="document.getElementById('category').value='Education';
+                  document.getElementById('selected-category-display').textContent='Selected: Education';
+                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+      <h3>📚 Education</h3>
+      <p>Tutors, coaching centres and learning professionals for all subjects.</p>
+    </div>
+
+    <div class="category-card"
+         onclick="document.getElementById('category').value='Creative Services';
+                  document.getElementById('selected-category-display').textContent='Selected: Creative Services';
+                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+      <h3>🎨 Creative Services</h3>
+      <p>Photographers, graphic designers, illustrators and creative artists.</p>
+    </div>
+
+    <div class="category-card"
+         onclick="document.getElementById('category').value='Technical Services';
+                  document.getElementById('selected-category-display').textContent='Selected: Technical Services';
+                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+      <h3>💻 Technical Services</h3>
+      <p>IT support, laptop repair, software and networking professionals.</p>
+    </div>
+
+    <div class="category-card"
+         onclick="document.getElementById('category').value='Event Services';
+                  document.getElementById('selected-category-display').textContent='Selected: Event Services';
+                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+      <h3>🎉 Event Services</h3>
+      <p>Event planners, decorators, caterers and coordinators.</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- =============================================================
+     ABOUT SECTION
+============================================================= -->
+<section class="about-section" id="about">
+  <h2>About ServiceMatch</h2>
+  <p>
+    ServiceMatch is a multi-category service discovery and ranking platform built for
+    KLE Technological University's BCA Mini Project. It connects customers with trusted
+    local service providers using a transparent weighted ranking algorithm — scoring
+    providers on service relevance, customer feedback, experience, location, price and
+    availability. Only verified providers appear in search results.
+  </p>
+  <div style="margin-top:16px;font-size:13px;color:#888;">
+    <strong>Academic Year:</strong> 2026–2027 &nbsp;|&nbsp;
+    <strong>Theme:</strong> Search and Ranking System &nbsp;|&nbsp;
+    <strong>Engine 3:</strong> Interface &amp; Access
+  </div>
+</section>
+
+
+<!-- =============================================================
+     FOOTER
+============================================================= -->
+<footer class="footer">
+  <p>&copy; 2026 <span>ServiceMatch</span> &nbsp;|&nbsp;
+     BCA Mini Project — KLE Technological University, Hubballi</p>
+</footer>
+
+
+<!-- =============================================================
+     PROVIDER DETAILS MODAL (FR7: full provider info)
+     Shown when user clicks "View Full Details" on a card.
+     Clicking outside the box or the Close button hides it.
+============================================================= -->
+<div class="modal-overlay" id="details-overlay" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeProviderDetails()" aria-label="Close">&times;</button>
+    <!-- Content is filled by showProviderDetails() in script.js -->
+    <div id="details-content"></div>
+    <button class="btn btn-secondary" id="close-details-btn">Close Details</button>
+  </div>
+</div>
+
+
+<!-- =============================================================
+     AUTH MODAL — LOGIN + REGISTRATION
+     Five panels; only one shown at a time.
+     Role tabs at top switch between panels.
+============================================================= -->
+<div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true"
+     aria-label="Login and Registration">
+  <div class="auth-container">
+    <button class="close-btn" id="close-auth-btn" aria-label="Close">&times;</button>
+
+    <h2>ServiceMatch</h2>
+    <p class="auth-subtitle">Login or create an account</p>
+
+    <!-- ROLE TABS -->
+    <div class="role-tabs" role="tablist">
+      <button class="role-tab active" id="tab-customer-login"    data-panel="customer-login"    role="tab">Customer Login</button>
+      <button class="role-tab"        id="tab-customer-register" data-panel="customer-register" role="tab">Customer Register</button>
+      <button class="role-tab"        id="tab-provider-login"    data-panel="provider-login"    role="tab">Provider Login</button>
+      <button class="role-tab"        id="tab-provider-register" data-panel="provider-register" role="tab">Provider Register</button>
+      <button class="role-tab"        id="tab-admin-login"       data-panel="admin-login"       role="tab">Admin Login</button>
+    </div>
+
+    <!-- ===== PANEL 1: Customer Login ===== -->
+    <div id="panel-customer-login" class="hidden">
+      <form class="auth-form" id="form-customer-login" novalidate>
+        <div>
+          <label for="cl-email">Email Address</label>
+          <input type="email" id="cl-email" name="email" placeholder="Enter your email" required />
+        </div>
+        <div>
+          <label for="cl-password">Password</label>
+          <input type="password" id="cl-password" name="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Login as Customer</button>
+      </form>
+
+      <p class="auth-toggle-row">
+        No account?
+        <button onclick="switchAuthPanel('customer-register');setActiveTab('tab-customer-register')">
+          Register here
+        </button>
+      </p>
+
+      <div class="demo-credentials">
+        <strong>🧪 Demo login:</strong><br/>
+        Email: priya@example.com &nbsp;|&nbsp; Password: password123
+      </div>
+    </div>
+
+    <!-- ===== PANEL 2: Customer Registration ===== -->
+    <div id="panel-customer-register" class="hidden">
+      <form class="auth-form" id="form-customer-register" novalidate>
+        <div>
+          <label for="cr-name">Full Name</label>
+          <input type="text" id="cr-name" name="fullname" placeholder="Enter your full name" required />
+        </div>
+        <div>
+          <label for="cr-email">Email Address</label>
+          <input type="email" id="cr-email" name="email" placeholder="Enter your email" required />
+        </div>
+        <div>
+          <label for="cr-phone">Phone Number</label>
+          <input type="tel" id="cr-phone" name="phone" placeholder="10-digit mobile number" required />
+        </div>
+        <div>
+          <label for="cr-password">Password</label>
+          <input type="password" id="cr-password" name="password" placeholder="Minimum 6 characters" required />
+        </div>
+        <div>
+          <label for="cr-confirm">Confirm Password</label>
+          <input type="password" id="cr-confirm" name="confirmPassword" placeholder="Re-enter password" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Create Customer Account</button>
+      </form>
+      <p class="auth-toggle-row">
+        Already registered?
+        <button onclick="switchAuthPanel('customer-login');setActiveTab('tab-customer-login')">
+          Login here
+        </button>
+      </p>
+      <div class="auth-notice">
+        ⚠️ <strong>Frontend Only:</strong> Account creation requires backend API (Chinmayee – Engine 1).
+        Inputs are validated and the form is ready for integration.
+      </div>
+    </div>
+
+    <!-- ===== PANEL 3: Provider Login ===== -->
+    <div id="panel-provider-login" class="hidden">
+      <form class="auth-form" id="form-provider-login" novalidate>
+        <div>
+          <label for="pl-email">Email Address</label>
+          <input type="email" id="pl-email" name="email" placeholder="Enter your business email" required />
+        </div>
+        <div>
+          <label for="pl-password">Password</label>
+          <input type="password" id="pl-password" name="password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Login as Service Provider</button>
+      </form>
+      <p class="auth-toggle-row">
+        New provider?
+        <button onclick="switchAuthPanel('provider-register');setActiveTab('tab-provider-register')">
+          Register here
+        </button>
+      </p>
+      <div class="demo-credentials">
+        <strong>🧪 Demo login:</strong><br/>
+        Email: ramesh@example.com &nbsp;|&nbsp; Password: password123
+      </div>
+    </div>
+
+    <!-- ===== PANEL 4: Provider Registration (FR6: category selection) ===== -->
+    <div id="panel-provider-register" class="hidden">
+      <form class="auth-form" id="form-provider-register" novalidate>
+        <div>
+          <label for="pr-name">Full Name</label>
+          <input type="text" id="pr-name" name="fullname" placeholder="Your full name" required />
+        </div>
+        <div>
+          <label for="pr-email">Email Address</label>
+          <input type="email" id="pr-email" name="email" placeholder="Business email" required />
+        </div>
+        <div>
+          <label for="pr-phone">Phone Number</label>
+          <input type="tel" id="pr-phone" name="phone" placeholder="10-digit mobile number" required />
+        </div>
+        <div>
+          <label for="pr-password">Password</label>
+          <input type="password" id="pr-password" name="password" placeholder="Minimum 6 characters" required />
+        </div>
+        <div>
+          <label for="pr-confirm">Confirm Password</label>
+          <input type="password" id="pr-confirm" name="confirmPassword" placeholder="Re-enter password" required />
+        </div>
+        <!-- FR6: Provider registers under one or more active categories -->
+        <div>
+          <label>Service Categories * (select all that apply)</label>
+          <div class="category-checkboxes">
+            <label><input type="checkbox" name="providerCategory" value="Home Services" /> Home Services</label>
+            <label><input type="checkbox" name="providerCategory" value="Education" /> Education</label>
+            <label><input type="checkbox" name="providerCategory" value="Creative Services" /> Creative Services</label>
+            <label><input type="checkbox" name="providerCategory" value="Technical Services" /> Technical Services</label>
+            <label><input type="checkbox" name="providerCategory" value="Event Services" /> Event Services</label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Provider Account</button>
+      </form>
+      <p class="auth-toggle-row">
+        Already registered?
+        <button onclick="switchAuthPanel('provider-login');setActiveTab('tab-provider-login')">
+          Login here
+        </button>
+      </p>
+      <div class="auth-notice">
+        ⚠️ After registration, your profile will be <strong>pending admin verification</strong> (FR9).
+        You will appear in search results only after an administrator approves your profile.
+      </div>
+    </div>
+
+    <!-- ===== PANEL 5: Admin Login ===== -->
+    <div id="panel-admin-login" class="hidden">
+      <form class="auth-form" id="form-admin-login" novalidate>
+        <div>
+          <label for="al-email">Admin Email</label>
+          <input type="email" id="al-email" name="email" placeholder="Admin email address" required />
+        </div>
+        <div>
+          <label for="al-password">Admin Password</label>
+          <input type="password" id="al-password" name="password" placeholder="Admin password" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Login as Admin</button>
+      </form>
+      <div class="demo-credentials">
+        <strong>🧪 Demo login:</strong><br/>
+        Email: admin@servicematch.com &nbsp;|&nbsp; Password: admin123
+      </div>
+      <div class="auth-notice">
+        ⚠️ Admin authentication must be enforced server-side (Engine 1 – Chinmayee).
+      </div>
+    </div>
+
+  </div><!-- end .auth-container -->
+</div><!-- end #auth-overlay -->
+
+
+<!-- =============================================================
+     SCRIPTS
+     Load order:  api.js → auth.js → script.js
+     api.js must be first (script.js calls functions from it).
+     auth.js must be before script.js (script.js calls getSessionUser etc.).
+============================================================= -->
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Dashboard – ServiceMatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" role="navigation">
+  <a href="../index.html" class="logo">ServiceMatch</a>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <a href="../index.html#search">Search Services</a>
+    <span id="nav-user-name" class="nav-user-name"></span>
+    <button onclick="logout()" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;">Logout</button>
+  </div>
+</nav>
+
+<!-- DASHBOARD HEADER -->
+<div class="dashboard-header">
+  <h1 id="dash-welcome">Welcome!</h1>
+  <p id="dash-email"></p>
+  <span class="role-badge">Customer Account</span>
+</div>
+
+<!-- DASHBOARD BODY -->
+<div class="dashboard-body">
+
+  <!-- STAT CARDS -->
+  <div class="stat-cards" id="stat-cards">
+    <div class="stat-card">
+      <span class="stat-number" id="stat-total">0</span>
+      <span class="stat-label">Total Requests</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="stat-pending">0</span>
+      <span class="stat-label">Pending</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="stat-accepted">0</span>
+      <span class="stat-label">Accepted</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="stat-completed">0</span>
+      <span class="stat-label">Completed</span>
+    </div>
+  </div>
+
+  <!-- TAB NAVIGATION -->
+  <div class="dash-tabs" role="tablist">
+    <button class="dash-tab active" data-tab="my-requests">📋 My Requests</button>
+    <button class="dash-tab"        data-tab="new-request">➕ New Request</button>
+    <button class="dash-tab"        data-tab="write-review">⭐ Write Review</button>
+    <button class="dash-tab"        data-tab="account">👤 Account</button>
+  </div>
+
+  <!-- ============================================
+       TAB 1: MY REQUESTS (FR20: request tracking)
+  ============================================ -->
+  <div class="tab-panel active" id="tab-my-requests">
+    <p class="section-heading">My Service Requests</p>
+    <p class="section-subheading">Track the status of all your service requests.</p>
+    <div id="requests-container">
+      <div class="empty-state"><p>Loading your requests…</p></div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       TAB 2: NEW REQUEST (FR19)
+  ============================================ -->
+  <div class="tab-panel" id="tab-new-request">
+    <p class="section-heading">Send a New Service Request</p>
+    <p class="section-subheading">
+      Fill in the details below to send a service request to a provider.
+      Only logged-in customers can submit requests (FR19).
+    </p>
+
+    <div class="info-banner">
+      💡 You can also click <strong>"Send Request"</strong> on a provider card in
+      <a href="../index.html#search">the search page</a> to pre-fill the provider field.
+    </div>
+
+    <div class="form-card">
+      <h3>Request Details</h3>
+      <form id="form-new-request" novalidate>
+
+        <div class="form-group">
+          <label for="req-provider">Service Provider Name</label>
+          <input type="text" id="req-provider" name="providerName"
+                 placeholder="Provider name (from search results)" required />
+        </div>
+
+        <div class="form-group">
+          <label for="req-service">Service Required</label>
+          <input type="text" id="req-service" name="service"
+                 placeholder="e.g. Pipe Repair, Math Tutoring, Event Planning" required />
+        </div>
+
+        <div class="form-group">
+          <label for="req-date">Preferred Date</label>
+          <input type="date" id="req-date" name="preferredDate" required />
+        </div>
+
+        <div class="form-group">
+          <label for="req-time">Preferred Time</label>
+          <select id="req-time" name="preferredTime" required>
+            <option value="">Select preferred time</option>
+            <option value="Morning">Morning</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Evening">Evening</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="req-location">Service Location</label>
+          <input type="text" id="req-location" name="location"
+                 placeholder="Your address / area" required />
+        </div>
+
+        <div class="form-group">
+          <label for="req-mode">Service Mode</label>
+          <select id="req-mode" name="serviceMode" required>
+            <option value="">Select mode</option>
+            <option value="On-site">On-site (provider comes to you)</option>
+            <option value="Remote">Remote (online / phone)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="req-desc">Description of Requirement</label>
+          <textarea id="req-desc" name="description"
+                    placeholder="Describe what you need in detail…" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Submit Request</button>
+        <p class="text-muted mt-16" style="font-size:12px;">
+          Note: The provider will receive your request and can accept or reject it.
+          Confirmed requests are checked for booking conflicts (FR21).
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================
+       TAB 3: WRITE REVIEW (FR22)
+       Only shown for completed requests without a review.
+  ============================================ -->
+  <div class="tab-panel" id="tab-write-review">
+    <p class="section-heading">Write a Review</p>
+    <p class="section-subheading">
+      You can submit one review per completed service request.
+      Reviews are only allowed after the service is marked as completed (FR22).
+    </p>
+    <div id="review-eligible-list">
+      <div class="empty-state"><p>Loading…</p></div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       TAB 4: ACCOUNT (FR4: profile update)
+  ============================================ -->
+  <div class="tab-panel" id="tab-account">
+    <p class="section-heading">Account Settings</p>
+    <p class="section-subheading">Update your account information (FR4).</p>
+
+    <div class="form-card">
+      <h3>Update Profile</h3>
+      <form id="form-account-update" novalidate>
+        <div class="form-group">
+          <label for="acc-name">Full Name</label>
+          <input type="text" id="acc-name" name="fullname" placeholder="Your full name" required />
+        </div>
+        <div class="form-group">
+          <label for="acc-email">Email Address</label>
+          <input type="email" id="acc-email" name="email" placeholder="Your email" required />
+        </div>
+        <div class="form-group">
+          <label for="acc-phone">Phone Number</label>
+          <input type="tel" id="acc-phone" name="phone" placeholder="10-digit number" />
+        </div>
+        <hr class="divider" />
+        <div class="form-group">
+          <label for="acc-old-pass">Current Password</label>
+          <input type="password" id="acc-old-pass" name="oldPassword" placeholder="Enter current password" />
+        </div>
+        <div class="form-group">
+          <label for="acc-new-pass">New Password <span class="text-muted">(leave blank to keep current)</span></label>
+          <input type="password" id="acc-new-pass" name="newPassword" placeholder="New password (optional)" />
+        </div>
+        <button type="submit" class="btn btn-primary">Update Account</button>
+      </form>
+      <div class="auth-notice" style="margin-top:16px;">
+        ⚠️ Account updates require backend API (Chinmayee – Engine 1).
+        This form is frontend-ready for integration.
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .dashboard-body -->
+
+<footer class="footer">
+  <p>&copy; 2026 <span>ServiceMatch</span> &nbsp;|&nbsp; Customer Dashboard</p>
+</footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/customer.js"></script>
+</body>
+</html>

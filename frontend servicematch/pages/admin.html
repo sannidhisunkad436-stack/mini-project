@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServiceMatch – Admin Dashboard</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <!-- Sidebar navigation (re‑uses dashboard styles) -->
+  <div class="dashboard-wrapper">
+    <nav class="dashboard-sidebar">
+      <h2 class="sidebar-title">Admin Panel</h2>
+      <ul class="sidebar-menu">
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#providers">Provider Management</a></li>
+        <li><a href="#categories">Manage Categories</a></li>
+        <li><a href="#requests">Requests</a></li>
+        <li><a href="#reports">Reports</a></li>
+        <li><a href="#logs">Activity Logs</a></li>
+        <li>
+  <button type="button" class="btn btn-danger"
+        id="admin-logout-btn"
+        onclick="logout()">
+  🚪 Logout
+</button>
+</li>
+      </ul>
+    </nav>
+
+    <main class="dashboard-content">
+  <h1 class="welcome-heading">Welcome, Admin!</h1>
+      <!-- Overview cards -->
+      <section id="overview" class="dashboard-section">
+        <h2 class="section-heading">Overview</h2>
+        <div class="overview-cards grid-gap">
+
+  <div class="card overview-card" id="card-total-providers">
+    <div class="icon"></div>
+    <h3>Total Providers</h3>
+    <p class="count">0</p>
+  </div>
+
+  <div class="card overview-card" id="card-verified-providers">
+    <div class="icon"></div>
+    <h3>Verified Providers</h3>
+    <p class="count">0</p>
+  </div>
+
+  <div class="card overview-card" id="card-pending-providers">
+    <div class="icon"></div>
+    <h3>Pending Verification</h3>
+    <p class="count">0</p>
+  </div>
+
+  <div class="card overview-card" id="card-active-providers">
+    <div class="icon"></div>
+    <h3>Active Providers</h3>
+    <p class="count">0</p>
+  </div>
+
+  <div class="card overview-card" id="card-suspended-providers">
+    <div class="icon"></div>
+    <h3>Suspended Providers</h3>
+    <p class="count">0</p>
+  </div>
+
+  <div class="card overview-card" id="card-total-requests">
+    <div class="icon"></div>
+    <h3>Total Requests</h3>
+    <p class="count">0</p>
+  </div>
+
+  <div class="card overview-card" id="card-total-reviews">
+    <div class="icon"></div>
+    <h3>Total Reviews</h3>
+    <p class="count">0</p>
+  </div>
+
+  <div class="card overview-card" id="card-pending-reports">
+    <div class="icon"></div>
+    <h3>Pending Reports</h3>
+    <p class="count">0</p>
+  </div>
+
+</div>
+      </section>
+
+      <!-- Provider Management -->
+      <section id="providers" class="dashboard-section">
+        <h2 class="section-heading">Provider Management</h2>
+        <div class="table-responsive">
+          <table class="table" id="providers-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Verification</th>
+                <th>Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Manage Categories -->
+      <section id="categories" class="dashboard-section">
+        <h2 class="section-heading">Manage Categories</h2>
+        <div class="card category-form-card">
+          <form id="form-category" class="category-form">
+            <input type="hidden" id="cat-edit-id" value="" />
+            <div class="category-form-field">
+              <label for="cat-name">Category Name *</label>
+              <input type="text" id="cat-name" placeholder="e.g. Health & Wellness" required />
+            </div>
+            <div class="category-form-field category-form-desc">
+              <label for="cat-desc">Description</label>
+              <input type="text" id="cat-desc" placeholder="Short description for customers" />
+            </div>
+            <div class="category-form-actions">
+              <button type="submit" id="cat-submit-btn" class="btn btn-primary btn-sm">Add Category</button>
+              <button type="button" id="cat-cancel-btn" class="btn btn-secondary btn-sm hidden">Cancel</button>
+            </div>
+          </form>
+        </div>
+        <div class="table-responsive">
+          <table class="table" id="categories-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Category Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Requests -->
+      <section id="requests" class="dashboard-section">
+        <h2 class="section-heading">Service Requests</h2>
+        <div class="table-responsive">
+          <table class="table" id="requests-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Provider</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="reports" class="dashboard-section">
+        <h2 class="section-heading">Reports</h2>
+        <div class="table-responsive">
+          <table class="table" id="reports-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Target ID</th>
+                <th>Reason</th>
+                <th>Reporter</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Activity Logs -->
+      <section id="logs" class="dashboard-section">
+        <h2 class="section-heading">Activity Logs</h2>
+        <div class="table-responsive">
+          <table class="table" id="logs-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Target</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <h1 class="welcome-heading">Welcome, Admin!</h1>
+</main>
+  </div>
+
+<script src="../js/auth.js" defer></script>
+<script src="../js/api.js" defer></script>
+<script src="../js/admin.js" defer></script>
+</body>
+</html>

@@ -417,14 +417,44 @@ async function handleAccountUpdate(event) {
   const name    = document.getElementById('acc-name').value.trim();
   const email   = document.getElementById('acc-email').value.trim();
   const phone   = document.getElementById('acc-phone').value.trim();
+  const oldPass = document.getElementById('acc-old-pass').value;
   const newPass = document.getElementById('acc-new-pass').value;
 
   if (name.length < 2) { alert('Please enter a valid full name.'); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Invalid email address.'); return; }
   if (phone && !/^\d{10}$/.test(phone)) { alert('Phone must be 10 digits.'); return; }
+  if (newPass && !oldPass)               { alert('Please enter your current password to set a new password.'); return; }
   if (newPass && newPass.length < 6)     { alert('New password must be at least 6 characters.'); return; }
 
-  alert('Account update submitted!\n\nNote: Changes require backend API (Chinmayee – Engine 1) to be saved permanently.');
+  const btn = event.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = 'Updating…';
+
+  try {
+    const updated = await updateCustomerAccount(currentUser.id, {
+      name,
+      email,
+      phone,
+      oldPassword: oldPass,
+      newPassword: newPass
+    });
+
+    currentUser = Object.assign({}, currentUser, updated);
+    saveSessionUser(currentUser);
+
+    document.getElementById('dash-welcome').textContent = 'Welcome back, ' + currentUser.name + '!';
+    document.getElementById('dash-email').textContent   = currentUser.email;
+    document.getElementById('nav-user-name').textContent = 'Hi, ' + currentUser.name.split(' ')[0];
+    document.getElementById('acc-old-pass').value = '';
+    document.getElementById('acc-new-pass').value = '';
+
+    alert('Account updated successfully!');
+  } catch (err) {
+    alert('Could not update account: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Update Account';
+  }
 }
 
 
@@ -436,6 +466,7 @@ function prefillAccountForm() {
   if (currentUser) {
     document.getElementById('acc-name').value  = currentUser.name  || '';
     document.getElementById('acc-email').value = currentUser.email || '';
+    document.getElementById('acc-phone').value = currentUser.phone || '';
   }
 }
 

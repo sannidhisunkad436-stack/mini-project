@@ -40,7 +40,7 @@
     const suspended = providers.filter(p => !p.isActive).length;
     const totalRequests = requests.length;
     const totalReviews = providers.reduce((sum, p) => sum + (p.totalReviews || 0), 0);
-    const pendingReports = reports.filter(r => r.status === "pending").length;
+    const pendingReports = reports.filter(r => !r.status || r.status === "pending").length;
 
     const setCount = (id, value) => {
       const el = document.querySelector(`${id} .count`);
@@ -165,7 +165,9 @@
       tr.appendChild(createEl("td", { text: r.type }));
       tr.appendChild(createEl("td", { text: r.targetId }));
       tr.appendChild(createEl("td", { text: r.reason }));
-      tr.appendChild(createEl("td", { text: r.reporter }));
+      tr.appendChild(createEl("td", {
+        text: r.reporter || (r.reporterId != null ? "User #" + r.reporterId : "N/A")
+      }));
 
       const actionsTd = createEl("td");
       const dismissBtn = createEl("button", {

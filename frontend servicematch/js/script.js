@@ -200,6 +200,13 @@ function toggleScoreDetails(btn) {
   btn.textContent = isHidden ? 'Hide Breakdown ▴' : 'Show Breakdown ▾';
 }
 
+/** Formats single or multi-category fields on a provider object */
+function formatProviderCategories(provider) {
+  return Array.isArray(provider.categories) && provider.categories.length > 0
+    ? provider.categories.join(', ')
+    : (provider.category || '');
+}
+
 /**
  * buildProviderCard
  * Returns HTML for one provider result card.
@@ -213,6 +220,8 @@ function buildProviderCard(provider) {
     ? `${provider.rating}/5 (${provider.totalReviews} reviews)`
     : 'New Provider';
 
+  const categoriesLabel = formatProviderCategories(provider);
+
   return `
     <div class="provider-card" id="pcard-${provider.id}">
       <div class="provider-card-header">
@@ -220,7 +229,7 @@ function buildProviderCard(provider) {
           <h3 class="provider-name">${provider.name}</h3>
           <p class="provider-business">${provider.businessName}</p>
         </div>
-        <span class="category-tag">${provider.category}</span>
+        <span class="category-tag">${categoriesLabel}</span>
       </div>
 
       <div class="provider-card-body">
@@ -334,13 +343,15 @@ function showProviderDetails(providerId) {
   const provider = lastSearchResults.find(function(p) { return p.id === providerId; });
   if (!provider) return;
 
+  const categoriesLabel = formatProviderCategories(provider);
+
   detailsContent.innerHTML = `
     <div class="modal-provider-header">
       <div>
         <h2>${provider.name}</h2>
         <p class="modal-business">${provider.businessName}</p>
       </div>
-      <span class="category-tag">${provider.category}</span>
+      <span class="category-tag">${categoriesLabel}</span>
     </div>
 
     <div class="modal-details-grid">
@@ -493,7 +504,13 @@ async function handleRegisterSubmit(event, role) {
 
   if (name.length < 2)     { alert('Please enter your full name.'); return; }
   if (!validateEmail(email)){ alert('Please enter a valid email address.'); return; }
-  if (!validatePhone(phone)){ alert('Please enter a valid 10-digit phone number.'); return; }
+  // FR1: phone is optional for customers, required for providers
+  if (role === 'provider') {
+    if (!validatePhone(phone)) { alert('Please enter a valid 10-digit phone number.'); return; }
+  } else if (phone && !validatePhone(phone)) {
+    alert('Phone number must be 10 digits.');
+    return;
+  }
   if (!validatePassword(pass)){ alert('Password must be at least 6 characters.'); return; }
   if (pass !== conf)        { alert('Passwords do not match.'); return; }
 

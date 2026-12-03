@@ -213,20 +213,26 @@ async function loadProviderProfile() {
         ? providerProfile.rating + ' / 5 (' + providerProfile.totalReviews + ' reviews)'
         : 'No reviews yet';
 
-    // Build initial availability list from providerProfile dates + times
-    availabilitySlots = [];
-    (providerProfile.availableDates || []).forEach(function(date) {
-      (providerProfile.availableTimes || []).forEach(function(time) {
-        availabilitySlots.push({ date: date, time: time });
+    // Build initial availability list from persisted availableSlots or dates + times
+    if (Array.isArray(providerProfile.availableSlots)) {
+      availabilitySlots = providerProfile.availableSlots.map(function(slot) {
+        return { date: slot.date, time: slot.time };
       });
-    });
+    } else {
+      availabilitySlots = [];
+      (providerProfile.availableDates || []).forEach(function(date) {
+        (providerProfile.availableTimes || []).forEach(function(time) {
+          availabilitySlots.push({ date: date, time: time });
+        });
+      });
+    }
     renderAvailabilityList();
   } catch (err) {
     console.error('Could not load provider profile:', err);
   }
 }
 
-function handleProfileSubmit(event) {
+async function handleProfileSubmit(event) {
   event.preventDefault();
 
   const businessName  = document.getElementById('prov-business-name').value.trim();
@@ -249,10 +255,26 @@ function handleProfileSubmit(event) {
     return;
   }
 
-  alert(
-    'Profile details validated!\n\n' +
-    'Note: Saving profile updates to the database requires the Engine 1 backend API (currently in SAMPLE_MODE).'
-  );
+  const btn = event.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+
+  try {
+    providerProfile = await updateProviderProfile(currentUser.providerId, {
+      businessName,
+      experience,
+      startingPrice,
+      location,
+      description
+    });
+    document.getElementById('dash-business').textContent = providerProfile.businessName || '';
+    alert('Profile updated successfully!');
+  } catch (err) {
+    alert('Could not update profile: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Profile Changes';
+  }
 }
 
 /* ----------------------------------------------------------
@@ -277,7 +299,7 @@ function renderAvailabilityList() {
   }).join('');
 }
 
-function addAvailability() {
+async function addAvailability() {
   const date = document.getElementById('avail-date').value;
   const time = document.getElementById('avail-time').value;
 
@@ -294,14 +316,26 @@ function addAvailability() {
     return;
   }
 
-  availabilitySlots.push({ date: date, time: time });
-  renderAvailabilityList();
-  document.getElementById('avail-date').value = '';
+  const nextSlots = availabilitySlots.concat([{ date: date, time: time }]);
+  try {
+    providerProfile = await updateProviderAvailability(currentUser.providerId, nextSlots);
+    availabilitySlots = nextSlots;
+    renderAvailabilityList();
+    document.getElementById('avail-date').value = '';
+  } catch (err) {
+    alert('Could not save availability slot: ' + err.message);
+  }
 }
 
-function removeAvailability(index) {
-  availabilitySlots.splice(index, 1);
-  renderAvailabilityList();
+async function removeAvailability(index) {
+  const nextSlots = availabilitySlots.filter(function(_, idx) { return idx !== index; });
+  try {
+    providerProfile = await updateProviderAvailability(currentUser.providerId, nextSlots);
+    availabilitySlots = nextSlots;
+    renderAvailabilityList();
+  } catch (err) {
+    alert('Could not remove availability slot: ' + err.message);
+  }
 }
 
 /* ----------------------------------------------------------

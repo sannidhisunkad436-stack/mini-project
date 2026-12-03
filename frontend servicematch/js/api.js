@@ -738,12 +738,16 @@ async function registerUser(data) {
       // Create provider profile
       const providers = getStoredSampleProviders();
       const newProvId = (providers.reduce((max, p) => Math.max(max, p.id), 0) || 0) + 1;
+      const categoriesList = Array.isArray(data.categories) && data.categories.length > 0
+        ? data.categories.map(c => String(c).trim()).filter(Boolean)
+        : (data.category ? [String(data.category).trim()] : []);
 
       const providerObj = {
         id: newProvId,
         name: data.name || '',
         businessName: data.business || '',
-        category: data.category || '',
+        category: categoriesList[0] || '',
+        categories: categoriesList,
         serviceKeywords: [],
         location: data.location || '',
         serviceArea: [data.location || ''],
@@ -903,8 +907,19 @@ async function submitReport(report) {
       throw new Error('Duplicate report');
     }
 
+    const users = getStoredSampleUsers();
+    const reporterUser = users.find(u => String(u.id) === String(report.reporterId));
+    const reporterLabel =
+      report.reporter ||
+      (reporterUser ? `${reporterUser.name} (ID: ${reporterUser.id})` : `User #${report.reporterId}`);
+
     const newReport = Object.assign(
-      { id: Date.now(), createdAt: new Date().toISOString() },
+      {
+        id: Date.now(),
+        status: 'pending',
+        reporter: reporterLabel,
+        createdAt: new Date().toISOString()
+      },
       report
     );
 
@@ -1050,14 +1065,48 @@ async function getVerifiedProviders() {
 
 
 
+function getProviderCategories(provider) {
+  if (Array.isArray(provider.categories) && provider.categories.length > 0) {
+    return provider.categories;
+  }
+  return provider.category ? [provider.category] : [];
+}
+
+function getProviderAvailabilitySlots(provider) {
+  if (Array.isArray(provider.availableSlots)) {
+    return provider.availableSlots;
+  }
+  const dates = Array.isArray(provider.availableDates) ? provider.availableDates : [];
+  const times = Array.isArray(provider.availableTimes) ? provider.availableTimes : [];
+  const slots = [];
+  if (times.length > 0) {
+    dates.forEach(date => {
+      times.forEach(time => slots.push({ date, time }));
+    });
+  } else {
+    dates.forEach(date => slots.push({ date, time: '' }));
+  }
+  return slots;
+}
+
+function isSlotBooked(providerId, date, time, requests) {
+  return requests.some(r =>
+    r.status === 'accepted' &&
+    String(r.providerId) === String(providerId) &&
+    r.preferredDate === date &&
+    (!time || r.preferredTime === time)
+  );
+}
+
 /** Search providers (SAMPLE_MODE filters locally) */
 async function searchProviders(filters) {
   if (SAMPLE_MODE) {
     const verified = await getVerifiedProviders();
+    const requests = getStoredSampleRequests();
 
     const filtered = verified.filter(provider => {
       const matchesCategory =
-        !filters.category || provider.category === filters.category;
+        !filters.category || getProviderCategories(provider).includes(filters.category);
 
       const matchesLocation =
         !filters.location ||
@@ -1069,11 +1118,20 @@ async function searchProviders(filters) {
       const matchesBudget =
         !filters.budget || provider.startingPrice <= Number(filters.budget);
 
-      const matchesDate =
-        !filters.date || provider.availableDates.includes(filters.date);
-
-      const matchesTime =
-        !filters.time || provider.availableTimes.includes(filters.time);
+      // FR12: check provider availability per date/time and exclude slots with accepted bookings
+      let matchesAvailability = true;
+      if (filters.date || filters.time) {
+        const slots = getProviderAvailabilitySlots(provider);
+        matchesAvailability = slots.some(slot => {
+          const dateOk = !filters.date || slot.date === filters.date;
+          const timeOk = !filters.time || slot.time === filters.time;
+          if (!dateOk || !timeOk) return false;
+          if (filters.date) {
+            return !isSlotBooked(provider.id, slot.date, filters.time || slot.time, requests);
+          }
+          return true;
+        });
+      }
 
       const kw = filters.keyword ? filters.keyword.trim().toLowerCase() : '';
 
@@ -1087,8 +1145,7 @@ async function searchProviders(filters) {
       return matchesCategory &&
         matchesLocation &&
         matchesBudget &&
-        matchesDate &&
-        matchesTime &&
+        matchesAvailability &&
         matchesKeyword;
     });
 
@@ -1222,6 +1279,24 @@ async function updateRequestStatus(requestId, status) {
     if (idx === -1) {
       throw new Error('Request not found');
     }
+
+    // FR21: Reject overlapping accepted bookings for the same provider, date, and time slot
+    if (status === 'accepted') {
+      const target = requests[idx];
+      const conflict = requests.find(r =>
+        String(r.id) !== String(target.id) &&
+        r.status === 'accepted' &&
+        String(r.providerId) === String(target.providerId) &&
+        r.preferredDate === target.preferredDate &&
+        r.preferredTime === target.preferredTime
+      );
+      if (conflict) {
+        throw new Error(
+          `Cannot accept request: you already have an accepted booking on ${target.preferredDate} (${target.preferredTime}).`
+        );
+      }
+    }
+
     requests[idx].status = status;
     saveStoredSampleRequests(requests);
     return requests[idx];
@@ -1316,17 +1391,15 @@ async function loginUser(email, password, role) {
   if (SAMPLE_MODE) {
     // Normalize email for case‑insensitive lookup
     const emailNorm = email.trim().toLowerCase();
-    // Look in built‑in SAMPLE_USERS first
-    let user = SAMPLE_USERS.find(u =>
-      u.email && u.email.trim().toLowerCase() === emailNorm &&
+    const stored = getStoredSampleUsers();
+    let user = stored.find(u =>
+      (u.email || '').trim().toLowerCase() === emailNorm &&
       u.password === password &&
       u.role === role
     );
-    // If not found, look in persisted sample users
     if (!user) {
-      const stored = getStoredSampleUsers();
-      user = stored.find(u =>
-        (u.email || '').trim().toLowerCase() === emailNorm &&
+      user = SAMPLE_USERS.find(u =>
+        u.email && u.email.trim().toLowerCase() === emailNorm &&
         u.password === password &&
         u.role === role
       );
@@ -1340,6 +1413,7 @@ async function loginUser(email, password, role) {
       id: user.id,
       name: user.name,
       email: user.email,
+      phone: user.phone || '',
       role: user.role,
       providerId: user.providerId || null,
       token: 'sample-token'
@@ -1347,6 +1421,125 @@ async function loginUser(email, password, role) {
   }
 
   return await sendPostRequest('/login', { email, password, role });
+}
+
+/** Update customer account info (FR4) */
+async function updateCustomerAccount(userId, updates) {
+  if (SAMPLE_MODE) {
+    const users = getStoredSampleUsers();
+    const idx = users.findIndex(u => String(u.id) === String(userId));
+    if (idx === -1) {
+      throw new Error('Account not found');
+    }
+
+    const emailNorm = (updates.email || '').trim().toLowerCase();
+    const duplicate = users.find(
+      u => String(u.id) !== String(userId) && (u.email || '').trim().toLowerCase() === emailNorm
+    );
+    if (duplicate) {
+      throw new Error('Email is already in use by another account');
+    }
+
+    const user = users[idx];
+    if (updates.newPassword) {
+      if (!updates.oldPassword || user.password !== updates.oldPassword) {
+        throw new Error('Current password is incorrect');
+      }
+      user.password = updates.newPassword;
+    }
+
+    if (updates.name) user.name = updates.name.trim();
+    if (emailNorm) user.email = emailNorm;
+    user.phone = (updates.phone || '').trim();
+
+    saveStoredSampleUsers(users);
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone || '',
+      role: user.role,
+      providerId: user.providerId || null
+    };
+  } else {
+    return await sendPatchRequest(`/customers/${userId}`, updates);
+  }
+}
+
+/** Update provider profile details (FR7, FR27; verificationStatus & rating remain read-only) */
+async function updateProviderProfile(providerId, updates) {
+  const experience = Number(updates.experience);
+  const startingPrice = Number(updates.startingPrice);
+  if (!Number.isFinite(experience) || experience < 0) {
+    throw new Error('Experience must be 0 or greater.');
+  }
+  if (!Number.isFinite(startingPrice) || startingPrice < 0) {
+    throw new Error('Starting price cannot be negative (FR27).');
+  }
+
+  if (SAMPLE_MODE) {
+    const providers = getStoredSampleProviders();
+    const idx = providers.findIndex(p => String(p.id) === String(providerId));
+    if (idx === -1) {
+      throw new Error('Provider profile not found');
+    }
+
+    const p = providers[idx];
+    const nextLocation = (updates.location || '').trim();
+    p.businessName = (updates.businessName || '').trim();
+    p.experience = experience;
+    p.experienceLabel = `${experience} ${experience === 1 ? 'Year' : 'Years'}`;
+    p.startingPrice = startingPrice;
+    p.location = nextLocation;
+    p.description = (updates.description || '').trim();
+
+    if (nextLocation) {
+      const existingAreas = Array.isArray(p.serviceArea) ? p.serviceArea.filter(Boolean) : [];
+      if (!existingAreas.some(a => a.toLowerCase() === nextLocation.toLowerCase())) {
+        p.serviceArea = [nextLocation].concat(existingAreas);
+      }
+    }
+
+    saveStoredSampleProviders(providers);
+    return p;
+  } else {
+    return await sendPatchRequest(`/providers/${providerId}`, {
+      businessName: updates.businessName,
+      experience,
+      startingPrice,
+      location: updates.location,
+      description: updates.description
+    });
+  }
+}
+
+/** Update provider availability slots per date & time (FR8) */
+async function updateProviderAvailability(providerId, slots) {
+  const normalizedSlots = Array.isArray(slots)
+    ? slots
+        .map(s => ({ date: String(s.date || '').trim(), time: String(s.time || '').trim() }))
+        .filter(s => s.date && s.time)
+    : [];
+
+  if (SAMPLE_MODE) {
+    const providers = getStoredSampleProviders();
+    const idx = providers.findIndex(p => String(p.id) === String(providerId));
+    if (idx === -1) {
+      throw new Error('Provider profile not found');
+    }
+
+    const p = providers[idx];
+    p.availableSlots = normalizedSlots;
+    p.availableDates = Array.from(new Set(normalizedSlots.map(s => s.date))).sort();
+    p.availableTimes = Array.from(new Set(normalizedSlots.map(s => s.time)));
+
+    saveStoredSampleProviders(providers);
+    return p;
+  } else {
+    return await sendPatchRequest(`/providers/${providerId}/availability`, {
+      slots: normalizedSlots
+    });
+  }
 }
 
 /* ----------------------------------------------------------

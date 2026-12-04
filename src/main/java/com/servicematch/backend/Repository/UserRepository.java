@@ -1,38 +1,112 @@
 package com.servicematch.backend.Repository;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.Optional;
-import org.springframework.security.crypto.password.PasswordEncoder;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+
 import com.servicematch.backend.model.User;
 
 @Repository
 public class UserRepository {
 
-    private final List<User> users = new ArrayList<>();
-    private long nextId = 202;
+    private final JdbcTemplate jdbcTemplate;
 
-    public UserRepository(PasswordEncoder encoder) {
-        users.add(new User(101L, "Priya Sharma", "priya@example.com", encoder.encode("password123"), "customer", "9876543210", null));
-        users.add(new User(201L, "Ramesh Kumar", "ramesh@example.com", encoder.encode("password123"), "provider", "9988776655", 1L));
-        users.add(new User(1L, "Admin User", "admin@servicematch.com", encoder.encode("admin123"), "admin", "0000000000", null));
+    public UserRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     public Optional<User> findByEmail(String email) {
-        return users.stream()
-                .filter(u -> u.email().equalsIgnoreCase(email.trim()))
-                .findFirst();
+
+        String sql = """
+                SELECT u.user_id, u.full_name, u.email,
+                       u.password_hash, u.role, u.phone,
+                       p.provider_id
+                FROM users u
+                LEFT JOIN provider_profiles p
+                    ON u.user_id = p.user_id
+                WHERE LOWER(u.email) = LOWER(?)
+                """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) ->
+                new User(
+                        rs.getLong("user_id"),
+                        rs.getString("full_name"),
+                        rs.getString("email"),
+                        rs.getString("password_hash"),
+                        rs.getString("role"),
+                        rs.getString("phone"),
+                        rs.getObject("provider_id") == null
+                                ? null : rs.getLong("provider_id")
+                ), email.trim()).stream().findFirst();
     }
 
     public Optional<User> findById(Long id) {
-        return users.stream().filter(u -> u.id().equals(id)).findFirst();
+
+        String sql = """
+                SELECT u.user_id, u.full_name, u.email,
+                       u.password_hash, u.role, u.phone,
+                       p.provider_id
+                FROM users u
+                LEFT JOIN provider_profiles p
+                    ON u.user_id = p.user_id
+                WHERE u.user_id = ?
+                """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) ->
+                new User(
+                        rs.getLong("user_id"),
+                        rs.getString("full_name"),
+                        rs.getString("email"),
+                        rs.getString("password_hash"),
+                        rs.getString("role"),
+                        rs.getString("phone"),
+                        rs.getObject("provider_id") == null
+                                ? null : rs.getLong("provider_id")
+                ), id).stream().findFirst();
     }
 
     public User save(User user) {
-        User saved = new User(nextId++, user.name(), user.email().trim().toLowerCase(),
-                user.password(), user.role(), user.phone(), user.providerId());
-        users.add(saved);
-        return saved;
+
+        String sql = """
+                INSERT INTO users
+                    (full_name, email, password_hash, role, phone)
+                VALUES (?, ?, ?, ?, ?)
+                """;
+
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    sql, Statement.RETURN_GENERATED_KEYS);
+
+            ps.setString(1, user.name());
+            ps.setString(2, user.email().trim().toLowerCase());
+            ps.setString(3, user.password());
+            ps.setString(4, user.role());
+            ps.setString(5, user.phone());
+
+            return ps;
+        }, keyHolder);
+
+        Number generatedId = keyHolder.getKey();
+
+        if (generatedId == null) {
+            throw new IllegalStateException("Failed to generate user ID");
+        }
+
+        return new User(
+                generatedId.longValue(),
+                user.name(),
+                user.email().trim().toLowerCase(),
+                user.password(),
+                user.role(),
+                user.phone(),
+                user.providerId()
+        );
     }
 }

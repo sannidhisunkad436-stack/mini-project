@@ -1,111 +1,162 @@
+
 package com.servicematch.backend.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+
 import com.servicematch.backend.model.Provider;
 
 @Repository
 public class ProviderRepository {
 
-    private final List<Provider> providers = new ArrayList<>();
-    private long nextId = 9;
+    private final JdbcTemplate jdbcTemplate;
 
-    public ProviderRepository() {
-        providers.add(p(1, "Ramesh Kumar", "Ramesh Home Solutions", "Home Services",
-                List.of("plumber", "plumbing", "pipe", "tap", "leak", "water", "repair"),
-                "Hubballi", List.of("Hubballi", "Dharwad"), 5, 1500,
-                "Expert plumber for residential and commercial plumbing repairs.", "verified", 4.5, 28,
-                List.of("2026-12-01", "2026-12-02", "2026-12-05", "2026-12-06", "2026-12-10"),
-                List.of("Morning", "Afternoon")));
-
-        providers.add(p(2, "Suresh Patil", "Patil Tutorials", "Education",
-                List.of("tutor", "tutoring", "maths", "math", "science", "coaching", "teaching"),
-                "Dharwad", List.of("Dharwad", "Hubballi"), 3, 1000,
-                "Mathematics and science tutor for school and college students.", "verified", 4.2, 15,
-                List.of("2026-12-01", "2026-12-03", "2026-12-07", "2026-12-08"),
-                List.of("Afternoon", "Evening")));
-
-        providers.add(p(3, "Mahesh Sharma", "Sharma Tech Support", "Technical Services",
-                List.of("laptop", "computer", "tech", "repair", "software", "hardware", "IT", "developer"),
-                "Hubballi", List.of("Hubballi"), 7, 2000,
-                "Laptop repair, software installation, networking and technical support.", "verified", 4.8, 42,
-                List.of("2026-12-02", "2026-12-04", "2026-12-06", "2026-12-09", "2026-12-11"),
-                List.of("Morning", "Evening")));
-
-        providers.add(p(4, "Priya Nair", "Priya Creative Studio", "Creative Services",
-                List.of("photographer", "photography", "photo", "design", "graphic", "creative", "portrait"),
-                "Dharwad", List.of("Dharwad", "Hubballi"), 4, 1800,
-                "Photographer and graphic designer for events, portraits and brand design.", "verified", 4.6, 20,
-                List.of("2026-12-03", "2026-12-05", "2026-12-07", "2026-12-10"),
-                List.of("Morning", "Afternoon")));
-
-        providers.add(p(5, "Anjali Desai", "Anjali Events", "Event Services",
-                List.of("event", "planner", "decorator", "wedding", "birthday", "party", "catering"),
-                "Hubballi", List.of("Hubballi", "Dharwad", "Gadag"), 6, 3000,
-                "Event planning and decoration for weddings, corporate events and parties.", "verified", 4.7, 35,
-                List.of("2026-12-04", "2026-12-06", "2026-12-08", "2026-12-11", "2026-12-12"),
-                List.of("Afternoon", "Evening")));
-
-        providers.add(p(6, "Kavya Rao", "Kavya Learn Hub", "Education",
-                List.of("english", "language", "communication", "spoken", "writing", "grammar", "tutor"),
-                "Hubballi", List.of("Hubballi"), 2, 800,
-                "English and communication skills trainer. Online sessions available.", "verified", 4.3, 10,
-                List.of("2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"),
-                List.of("Morning", "Afternoon", "Evening")));
-
-        providers.add(p(7, "Vinay Kulkarni", "Kulkarni Electricals", "Home Services",
-                List.of("electrician", "electrical", "wiring", "light", "switch", "fan", "power", "circuit"),
-                "Dharwad", List.of("Dharwad", "Hubballi"), 8, 1200,
-                "Licensed electrician for home wiring, installations and fault diagnosis.", "verified", 4.4, 50,
-                List.of("2026-12-01", "2026-12-03", "2026-12-07", "2026-12-10", "2026-12-12"),
-                List.of("Morning", "Afternoon")));
-
-        providers.add(p(8, "Deepa Hegde", "Hegde Photo Works", "Creative Services",
-                List.of("photographer", "photo", "video", "videography", "reel"),
-                "Hubballi", List.of("Hubballi"), 1, 1500,
-                "Freelance photographer and videographer. Newly registered.", "pending", 0, 0,
-                List.of("2026-12-01", "2026-12-02"),
-                List.of("Morning")));
-    }
-
-    private Provider p(long id, String name, String business, String category, List<String> keywords,
-                       String location, List<String> area, int experience, int price, String description,
-                       String status, double rating, int reviews, List<String> dates, List<String> times) {
-        String label = experience + (experience == 1 ? " Year" : " Years");
-        return new Provider(id, name, business, category, keywords, location, area, experience, label,
-                price, description, status, true, rating, reviews, dates, times);
+    public ProviderRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     public List<Provider> findAll() {
-        return providers;
+        String sql = """
+                SELECT p.provider_id, u.full_name,
+                       p.experience_years, p.verification_status,
+                       p.description,
+                       COALESCE((
+                           SELECT AVG(r.rating)
+                           FROM reviews r
+                           JOIN service_requests sr ON sr.request_id = r.request_id
+                           JOIN services s ON s.service_id = sr.service_id
+                           WHERE s.provider_id = p.provider_id
+                       ), 0) AS rating,
+                       (
+                           SELECT COUNT(*)
+                           FROM reviews r
+                           JOIN service_requests sr ON sr.request_id = r.request_id
+                           JOIN services s ON s.service_id = sr.service_id
+                           WHERE s.provider_id = p.provider_id
+                       ) AS total_reviews
+                FROM provider_profiles p
+                JOIN users u ON u.user_id = p.user_id
+                ORDER BY p.provider_id
+                """;
+
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Long id = rs.getLong("provider_id");
+            String name = rs.getString("full_name");
+
+            List<String> serviceNames = jdbcTemplate.queryForList(
+                    "SELECT service_name FROM services WHERE provider_id = ?",
+                    String.class, id);
+
+            List<String> categories = jdbcTemplate.queryForList(
+                    """
+                    SELECT DISTINCT c.category_name
+                    FROM services s
+                    JOIN categories c ON c.category_id = s.category_id
+                    WHERE s.provider_id = ?
+                    """, String.class, id);
+
+            List<String> areas = jdbcTemplate.queryForList(
+                    "SELECT DISTINCT city FROM service_areas WHERE provider_id = ?",
+                    String.class, id);
+
+            List<String> dates = jdbcTemplate.queryForList(
+                    "SELECT DISTINCT day_of_week FROM availability WHERE provider_id = ?",
+                    String.class, id);
+
+            List<String> times = jdbcTemplate.queryForList(
+                    """
+                    SELECT start_time::text || ' - ' || end_time::text
+                    FROM availability WHERE provider_id = ?
+                    """, String.class, id);
+
+            Integer price = jdbcTemplate.queryForObject(
+                    """
+                    SELECT COALESCE(MIN(price), 0)::integer
+                    FROM services WHERE provider_id = ?
+                    """, Integer.class, id);
+
+            int experience = rs.getInt("experience_years");
+
+            return new Provider(
+                    id,
+                    name,
+                    name,
+                    categories.isEmpty() ? "" : categories.get(0),
+                    serviceNames,
+                    areas.isEmpty() ? "" : areas.get(0),
+                    areas,
+                    experience,
+                    experience + (experience == 1 ? " Year" : " Years"),
+                    price == null ? 0 : price,
+                    rs.getString("description"),
+                    rs.getString("verification_status"),
+                    true,
+                    rs.getDouble("rating"),
+                    rs.getInt("total_reviews"),
+                    dates,
+                    times
+            );
+        });
     }
 
     public List<Provider> findVerifiedActive() {
-        return providers.stream()
-                .filter(x -> x.verificationStatus().equals("verified") && Boolean.TRUE.equals(x.isActive()))
+        return findAll().stream()
+                .filter(p -> "verified".equals(p.verificationStatus())
+                        && Boolean.TRUE.equals(p.isActive()))
                 .toList();
     }
 
     public Optional<Provider> findById(Long id) {
-        return providers.stream().filter(x -> x.id().equals(id)).findFirst();
+        return findAll().stream()
+                .filter(p -> p.id().equals(id))
+                .findFirst();
     }
 
     public void replace(Provider updated) {
-        for (int i = 0; i < providers.size(); i++) {
-            if (providers.get(i).id().equals(updated.id())) {
-                providers.set(i, updated);
-                return;
-            }
-        }
+        jdbcTemplate.update(
+                """
+                UPDATE provider_profiles
+                SET verification_status = ?, experience_years = ?, description = ?
+                WHERE provider_id = ?
+                """,
+                updated.verificationStatus(),
+                updated.experience(),
+                updated.description(),
+                updated.id()
+        );
     }
 
-    // Used at registration: a new provider starts as "pending" until an admin verifies them
-    public Provider create(String name, String category) {
-        Provider created = new Provider(nextId++, name, name, category, List.of(), "", List.of(), 0,
-                "0 Years", 0, "", "pending", true, 0, 0, List.of(), List.of());
-        providers.add(created);
-        return created;
+    // Creates a provider profile for an already-saved user.
+    public Provider create(Long userId, String name, String category) {
+        String sql = """
+                INSERT INTO provider_profiles
+                    (user_id, experience_years, verification_status, description)
+                VALUES (?, 0, 'pending', ?)
+                """;
+
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbcTemplate.update(connection -> {
+            var ps = connection.prepareStatement(
+                    sql, new String[]{"provider_id"});
+            ps.setLong(1, userId);
+            ps.setString(2, "");
+            return ps;
+        }, keyHolder);
+
+        Number generatedId = keyHolder.getKey();
+
+        if (generatedId == null) {
+            throw new IllegalStateException("Could not create provider profile");
+        }
+
+        return findById(generatedId.longValue())
+                .orElseThrow(() ->
+                        new IllegalStateException("Provider profile was not found"));
     }
 }

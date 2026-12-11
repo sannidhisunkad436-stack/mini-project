@@ -1,2 +1,3 @@
 com\servicematch\backend\BackendApplicationTests.class
+com\servicematch\backend\DatabaseIntegrationTest.class
 com\servicematch\backend\MaxHeapTest.class

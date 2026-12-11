@@ -9,12 +9,8 @@
     try {
       requireRole("admin");
     } catch (e) {
-      console.error("Admin role verification failed:", e);
-      // If verification redirects or throws, stop further execution.
       return;
     }
-  } else {
-    console.warn("requireRole not found; assuming admin access.");
   }
 
   // Helper to create element with optional classes and text
@@ -65,8 +61,11 @@
       const tr = createEl("tr");
       tr.appendChild(createEl("td", { text: p.id }));
       tr.appendChild(createEl("td", { text: p.name }));
-      tr.appendChild(createEl("td", { text: p.category }));
-      tr.appendChild(createEl("td", { text: p.location }));
+      const catText = Array.isArray(p.categories) && p.categories.length > 0
+        ? p.categories.join(", ")
+        : (p.category || "—");
+      tr.appendChild(createEl("td", { text: catText }));
+      tr.appendChild(createEl("td", { text: p.location || "—" }));
       const verificationLabel =
         p.verificationStatus === "verified" ? "Verified" :
         p.verificationStatus === "rejected" ? "Rejected" :
@@ -350,12 +349,20 @@
     if (cancelBtn) {
       cancelBtn.addEventListener("click", resetCategoryForm);
     }
+    const logoutBtn = document.getElementById("admin-logout-btn");
+    if (logoutBtn && !logoutBtn.dataset.bound) {
+      logoutBtn.addEventListener("click", logout);
+      logoutBtn.dataset.bound = "1";
+    }
   }
 
   // Main init function
   async function initAdminDashboard() {
     setupCategoryListeners();
     try {
+      if (typeof getCurrentUser === "function") {
+        await getCurrentUser();
+      }
       const [providers, requests, reports, logs, categories] = await Promise.all([
         getAllProvidersForAdmin(),
         getAllRequestsForAdmin(),

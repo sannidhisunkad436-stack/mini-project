@@ -17,7 +17,7 @@
   <div class="nav-links">
     <a href="../index.html">Home</a>
     <span id="nav-user-name" class="nav-user-name"></span>
-    <button onclick="logout()" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;">Logout</button>
+    <button type="button" id="prov-logout-btn" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;">Logout</button>
   </div>
 </nav>
 
@@ -56,7 +56,8 @@
   <div class="dash-tabs" role="tablist">
     <button class="dash-tab active" data-tab="prov-requests">📋 Incoming Requests</button>
     <button class="dash-tab"        data-tab="prov-profile" >👤 My Profile</button>
-    <button class="dash-tab"        data-tab="prov-avail"  >📅 Availability</button>
+    <button class="dash-tab"        data-tab="prov-services">🛠️ My Services</button>
+    <button class="dash-tab"        data-tab="prov-avail"   >📅 Availability</button>
   </div>
 
   <!-- ============================================
@@ -70,12 +71,12 @@
     </p>
 
     <!-- Filter bar -->
-    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
-      <button class="btn btn-sm btn-primary"   onclick="filterProviderRequests('all')">All</button>
-      <button class="btn btn-sm btn-secondary" onclick="filterProviderRequests('pending')">Pending</button>
-      <button class="btn btn-sm btn-secondary" onclick="filterProviderRequests('accepted')">Accepted</button>
-      <button class="btn btn-sm btn-secondary" onclick="filterProviderRequests('completed')">Completed</button>
-      <button class="btn btn-sm btn-secondary" onclick="filterProviderRequests('rejected')">Rejected</button>
+    <div id="prov-filter-bar" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-sm btn-primary"   data-filter="all">All</button>
+      <button type="button" class="btn btn-sm btn-secondary" data-filter="pending">Pending</button>
+      <button type="button" class="btn btn-sm btn-secondary" data-filter="accepted">Accepted</button>
+      <button type="button" class="btn btn-sm btn-secondary" data-filter="completed">Completed</button>
+      <button type="button" class="btn btn-sm btn-secondary" data-filter="rejected">Rejected</button>
     </div>
 
     <div id="prov-requests-container">
@@ -150,8 +151,62 @@
       </form>
 
       <div class="auth-notice" style="margin-top:16px;">
-        ℹ️ In SAMPLE_MODE, profile changes are saved in browser storage and persist across reloads. When Engine 1 backend is connected, updates sync to the database.
+        Profile updates are validated and persisted directly to PostgreSQL.
       </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       TAB 3: MY SERVICES
+  ============================================ -->
+  <div class="tab-panel" id="tab-prov-services">
+    <p class="section-heading">Manage My Services</p>
+    <p class="section-subheading">
+      Add or update the services customers can book from you.
+    </p>
+
+    <div class="form-card" style="max-width:640px;margin-bottom:24px;">
+      <h3 id="svc-form-title">Add Service</h3>
+      <form id="form-prov-service" novalidate>
+        <input type="hidden" id="svc-edit-id" value="" />
+        <div class="form-group">
+          <label for="svc-category">Category *</label>
+          <select id="svc-category" required>
+            <option value="">Select Category</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="svc-name">Service Name *</label>
+          <input type="text" id="svc-name" placeholder="e.g. Pipe Repair, Kitchen Plumbing" required />
+        </div>
+        <div class="form-group">
+          <label for="svc-price">Price (₹) *</label>
+          <input type="number" id="svc-price" placeholder="e.g. 500" min="0" required />
+        </div>
+        <div class="form-group">
+          <label for="svc-desc">Description</label>
+          <textarea id="svc-desc" placeholder="Describe this service…"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="submit" id="svc-submit-btn" class="btn btn-primary">Add Service</button>
+          <button type="button" id="svc-cancel-btn" class="btn btn-secondary hidden">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table" id="prov-services-table">
+        <thead>
+          <tr>
+            <th>Service Name</th>
+            <th>Category</th>
+            <th>Price (₹)</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </div>
   </div>
 
@@ -176,7 +231,7 @@
         <option value="Evening">Evening</option>
       </select>
 
-      <button class="btn btn-primary" onclick="addAvailability()" style="margin-bottom:16px;">
+      <button type="button" id="add-avail-btn" class="btn btn-primary" style="margin-bottom:16px;">
         Add Slot
       </button>
 
@@ -186,7 +241,7 @@
       </ul>
 
       <div class="auth-notice" style="margin-top:16px;">
-        ℹ️ In SAMPLE_MODE, availability slots are saved in browser storage and synced with search results. When Engine 1 backend is connected, updates sync to the database.
+        Availability slots are saved to PostgreSQL and synced with search results.
       </div>
     </div>
   </div>

@@ -277,7 +277,7 @@
 ============================================================= -->
 <div class="modal-overlay" id="details-overlay" role="dialog" aria-modal="true">
   <div class="modal-box">
-    <button class="close-btn" onclick="closeProviderDetails()" aria-label="Close">&times;</button>
+    <button class="close-btn" id="close-details-x" aria-label="Close">&times;</button>
     <!-- Content is filled by showProviderDetails() in script.js -->
     <div id="details-content"></div>
     <button class="btn btn-secondary" id="close-details-btn">Close Details</button>
@@ -323,15 +323,10 @@
 
       <p class="auth-toggle-row">
         No account?
-        <button onclick="switchAuthPanel('customer-register');setActiveTab('tab-customer-register')">
+        <button type="button" data-switch-panel="customer-register" data-switch-tab="tab-customer-register">
           Register here
         </button>
       </p>
-
-      <div class="demo-credentials">
-        <strong>🧪 Demo login:</strong><br/>
-        Email: priya@example.com &nbsp;|&nbsp; Password: password123
-      </div>
     </div>
 
     <!-- ===== PANEL 2: Customer Registration ===== -->
@@ -361,13 +356,12 @@
       </form>
       <p class="auth-toggle-row">
         Already registered?
-        <button onclick="switchAuthPanel('customer-login');setActiveTab('tab-customer-login')">
+        <button type="button" data-switch-panel="customer-login" data-switch-tab="tab-customer-login">
           Login here
         </button>
       </p>
       <div class="auth-notice">
-        ⚠️ <strong>Frontend Only:</strong> Account creation requires backend API (Chinmayee – Engine 1).
-        Inputs are validated and the form is ready for integration.
+        Account details are validated and stored securely in PostgreSQL.
       </div>
     </div>
 
@@ -386,14 +380,10 @@
       </form>
       <p class="auth-toggle-row">
         New provider?
-        <button onclick="switchAuthPanel('provider-register');setActiveTab('tab-provider-register')">
+        <button type="button" data-switch-panel="provider-register" data-switch-tab="tab-provider-register">
           Register here
         </button>
       </p>
-      <div class="demo-credentials">
-        <strong>🧪 Demo login:</strong><br/>
-        Email: ramesh@example.com &nbsp;|&nbsp; Password: password123
-      </div>
     </div>
 
     <!-- ===== PANEL 4: Provider Registration (FR6: category selection) ===== -->
@@ -434,7 +424,7 @@
       </form>
       <p class="auth-toggle-row">
         Already registered?
-        <button onclick="switchAuthPanel('provider-login');setActiveTab('tab-provider-login')">
+        <button type="button" data-switch-panel="provider-login" data-switch-tab="tab-provider-login">
           Login here
         </button>
       </p>
@@ -457,12 +447,8 @@
         </div>
         <button type="submit" class="btn btn-primary">Login as Admin</button>
       </form>
-      <div class="demo-credentials">
-        <strong>🧪 Demo login:</strong><br/>
-        Email: admin@servicematch.com &nbsp;|&nbsp; Password: admin123
-      </div>
       <div class="auth-notice">
-        ⚠️ Admin authentication must be enforced server-side (Engine 1 – Chinmayee).
+        Admin access is enforced server-side via JWT role authorization.
       </div>
     </div>
 

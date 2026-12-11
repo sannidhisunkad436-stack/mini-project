@@ -1,68 +1,80 @@
 /* ============================================================
    ServiceMatch – Customer Dashboard Logic
    File: js/customer.js
-   Owner: Engine 3 (Shrusti) – Interface & Access
    ============================================================ */
 
 'use strict';
 
-/* ----------------------------------------------------------
-   SECTION 1: PAGE INIT
-   Checks auth, loads user data, sets up tabs and loads requests.
-   ---------------------------------------------------------- */
-
 let currentUser        = null;
 let allRequests        = [];
+let verifiedProviders  = [];
+let providerServices   = [];
 let selectedRating     = 0;
-let selectedProviderId = null;
+let preselectedProvId  = null;
 
-function initCustomerDashboard() {
-  // Guard: only customer role can access this page (FR3)
-  requireRole('customer');
+async function initCustomerDashboard() {
+  try {
+    requireRole('customer');
+  } catch (_) {
+    return;
+  }
 
   currentUser = getSessionUser();
-
-  // Fill header
-  document.getElementById('dash-welcome').textContent = 'Welcome back, ' + currentUser.name + '!';
-  document.getElementById('dash-email').textContent   = currentUser.email;
-  document.getElementById('nav-user-name').textContent = 'Hi, ' + currentUser.name.split(' ')[0];
-
-  // Set up tab navigation
+  updateHeaderUser();
+  prefillAccountForm();
   setupTabs();
 
-  // Check if redirected from search with a provider pre-selected
+  const logoutBtn = document.getElementById('cust-logout-btn');
+  if (logoutBtn) logoutBtn.addEventListener('click', logout);
+
   const params = new URLSearchParams(window.location.search);
   if (params.get('tab') === 'new-request') {
     activateTab('new-request');
-    const pid  = localStorage.getItem('sm_request_provider_id');
-    const pnam = localStorage.getItem('sm_request_provider_name');
+    const pid = localStorage.getItem('sm_request_provider_id');
     if (pid) {
-      selectedProviderId = Number(pid);
+      preselectedProvId = Number(pid);
     }
-    if (pnam) {
-      document.getElementById('req-provider').value = pnam;
-      localStorage.removeItem('sm_request_provider_id');
-      localStorage.removeItem('sm_request_provider_name');
-    }
+    localStorage.removeItem('sm_request_provider_id');
+    localStorage.removeItem('sm_request_provider_name');
   }
 
-  // Clear pre-selected providerId if customer manually changes the provider name
-  document.getElementById('req-provider').addEventListener('input', function() {
-    selectedProviderId = null;
-  });
-
-  // Load data
-  loadRequests();
-
-  // Attach form listeners
+  document.getElementById('req-provider').addEventListener('change', handleProviderSelectChange);
   document.getElementById('form-new-request').addEventListener('submit', handleNewRequest);
   document.getElementById('form-account-update').addEventListener('submit', handleAccountUpdate);
+
+  // Delegated listeners for dynamically rendered requests & review controls
+  document.getElementById('requests-container').addEventListener('click', handleRequestCardClick);
+  document.getElementById('review-eligible-list').addEventListener('click', handleReviewAreaClick);
+
+  try {
+    const freshUser = await getCurrentUser();
+    if (freshUser) {
+      currentUser = Object.assign({}, currentUser, freshUser);
+      saveSessionUser(currentUser);
+      updateHeaderUser();
+      prefillAccountForm();
+    }
+  } catch (err) {
+    console.warn('Could not refresh user profile:', err);
+  }
+
+  await Promise.all([
+    loadVerifiedProvidersDropdown(),
+    loadRequests()
+  ]);
+}
+
+function updateHeaderUser() {
+  if (!currentUser) return;
+  const firstName = (currentUser.name || 'Customer').trim().split(' ')[0];
+  document.getElementById('dash-welcome').textContent = 'Welcome back, ' + currentUser.name + '!';
+  document.getElementById('dash-email').textContent   = currentUser.email || '';
+  document.getElementById('nav-user-name').textContent = 'Hi, ' + firstName;
 }
 
 /* ----------------------------------------------------------
-   SECTION 2: TAB SWITCHING
+   TAB SWITCHING
    ---------------------------------------------------------- */
-
 function setupTabs() {
   const tabs   = document.querySelectorAll('.dash-tab');
   const panels = document.querySelectorAll('.tab-panel');
@@ -91,9 +103,103 @@ function activateTab(tabName) {
 }
 
 /* ----------------------------------------------------------
-   SECTION 3: LOAD AND DISPLAY REQUESTS (FR20)
+   PROVIDER & SERVICE DROPDOWNS FOR NEW REQUEST (Task 7)
    ---------------------------------------------------------- */
+async function loadVerifiedProvidersDropdown() {
+  const provSelect = document.getElementById('req-provider');
+  const svcSelect  = document.getElementById('req-service');
+  if (!provSelect || !svcSelect) return;
 
+  try {
+    verifiedProviders = await getVerifiedProviders();
+    provSelect.innerHTML = '';
+
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = verifiedProviders.length > 0
+      ? 'Select a verified provider'
+      : 'No verified providers available';
+    provSelect.appendChild(defaultOpt);
+
+    verifiedProviders.forEach(function(p) {
+      const opt = document.createElement('option');
+      opt.value = String(p.id);
+      const loc = p.location ? ' — ' + p.location : '';
+      const biz = p.businessName && p.businessName !== p.name ? ' (' + p.businessName + ')' : '';
+      opt.textContent = p.name + biz + loc;
+      provSelect.appendChild(opt);
+    });
+
+    if (preselectedProvId && verifiedProviders.some(p => Number(p.id) === preselectedProvId)) {
+      provSelect.value = String(preselectedProvId);
+      await loadServicesForSelectedProvider(preselectedProvId);
+    } else {
+      resetServiceDropdown('Select a provider first');
+    }
+  } catch (err) {
+    console.error('Failed to load verified providers:', err);
+    resetServiceDropdown('Could not load providers');
+  }
+}
+
+function resetServiceDropdown(placeholderText) {
+  const svcSelect = document.getElementById('req-service');
+  if (!svcSelect) return;
+  svcSelect.innerHTML = '';
+  const opt = document.createElement('option');
+  opt.value = '';
+  opt.textContent = placeholderText;
+  svcSelect.appendChild(opt);
+}
+
+async function handleProviderSelectChange(event) {
+  const pid = Number(event.target.value);
+  if (!pid) {
+    providerServices = [];
+    resetServiceDropdown('Select a provider first');
+    return;
+  }
+  await loadServicesForSelectedProvider(pid);
+}
+
+async function loadServicesForSelectedProvider(providerId) {
+  const svcSelect = document.getElementById('req-service');
+  resetServiceDropdown('Loading services…');
+
+  try {
+    providerServices = await getProviderServices(providerId);
+    svcSelect.innerHTML = '';
+
+    if (!Array.isArray(providerServices) || providerServices.length === 0) {
+      resetServiceDropdown('No services available for this provider');
+      return;
+    }
+
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = 'Select a service';
+    svcSelect.appendChild(defaultOpt);
+
+    providerServices.forEach(function(s) {
+      const opt = document.createElement('option');
+      opt.value = String(s.id);
+      opt.dataset.serviceName = s.serviceName;
+      opt.textContent = s.serviceName + ' (' + s.categoryName + ' — ₹' + s.price + ')';
+      svcSelect.appendChild(opt);
+    });
+
+    if (providerServices.length === 1) {
+      svcSelect.value = String(providerServices[0].id);
+    }
+  } catch (err) {
+    console.error('Failed to load services:', err);
+    resetServiceDropdown('Could not load services');
+  }
+}
+
+/* ----------------------------------------------------------
+   LOAD AND DISPLAY REQUESTS (FR20)
+   ---------------------------------------------------------- */
 async function loadRequests() {
   try {
     allRequests = await getCustomerRequests(currentUser.id);
@@ -102,31 +208,27 @@ async function loadRequests() {
     renderReviewEligibleList();
   } catch (err) {
     document.getElementById('requests-container').innerHTML =
-      '<div class="empty-state"><p>Could not load requests: ' + err.message + '</p></div>';
+      '<div class="empty-state"><p>Could not load requests: ' + escapeHtml(err.message) + '</p></div>';
   }
 }
 
 function updateStats() {
-  document.getElementById('stat-total').textContent =
-    allRequests.length;
+  document.getElementById('stat-total').textContent = allRequests.length;
   document.getElementById('stat-pending').textContent =
-    allRequests.filter(function(r) { return r.status === 'pending'; }).length;
+    allRequests.filter(r => r.status === 'pending').length;
   document.getElementById('stat-accepted').textContent =
-    allRequests.filter(function(r) { return r.status === 'accepted'; }).length;
+    allRequests.filter(r => r.status === 'accepted').length;
   document.getElementById('stat-completed').textContent =
-    allRequests.filter(function(r) { return r.status === 'completed'; }).length;
+    allRequests.filter(r => r.status === 'completed').length;
 }
 
-/**
- * statusLabel
- * Returns a human-readable status and CSS class.
- */
 function statusLabel(status) {
   const map = {
     pending:   { text: 'Pending',   cls: 'status-pending'   },
     accepted:  { text: 'Accepted',  cls: 'status-accepted'  },
     completed: { text: 'Completed', cls: 'status-completed' },
-    rejected:  { text: 'Rejected',  cls: 'status-rejected'  }
+    rejected:  { text: 'Rejected',  cls: 'status-rejected'  },
+    cancelled: { text: 'Cancelled', cls: 'status-rejected'  }
   };
   return map[status] || { text: status, cls: '' };
 }
@@ -145,61 +247,85 @@ function renderRequests() {
 
   container.innerHTML = allRequests.map(function(req) {
     const sl = statusLabel(req.status);
+    let actions = '';
+    if (req.status === 'pending') {
+      actions = `
+        <button type="button" class="btn btn-danger btn-sm"
+                data-action="cancel-request" data-request-id="${Number(req.id)}">
+          Cancel Request
+        </button>`;
+    } else if (req.status === 'completed' && !req.hasReview) {
+      actions = `
+        <button type="button" class="btn btn-success btn-sm"
+                data-action="go-review" data-request-id="${Number(req.id)}">
+          ⭐ Write Review
+        </button>`;
+    } else if (req.status === 'completed' && req.hasReview) {
+      actions = `
+        <span class="text-muted">✅ Review submitted (${Number(req.rating) || 0}/5)</span>
+        <button type="button" class="btn btn-danger btn-sm"
+                data-action="report-review" data-request-id="${Number(req.id)}">
+          🚩 Report Review
+        </button>`;
+    }
+
     return `
-      <div class="request-card status-${req.status}" id="reqcard-${req.id}">
+      <div class="request-card status-${escapeHtml(req.status)}" id="reqcard-${Number(req.id)}">
         <div class="request-card-header">
           <div>
-            <div class="request-card-title">${req.service}</div>
-            <div class="request-card-sub">Provider: <strong>${req.providerName}</strong></div>
+            <div class="request-card-title">${escapeHtml(req.service)}</div>
+            <div class="request-card-sub">Provider: <strong>${escapeHtml(req.providerName)}</strong></div>
           </div>
-          <span class="status-badge ${sl.cls}">${sl.text}</span>
+          <span class="status-badge ${escapeHtml(sl.cls)}">${escapeHtml(sl.text)}</span>
         </div>
 
         <div class="request-card-details">
-          <span>📅 Date: ${req.preferredDate}</span>
-          <span>🕐 Time: ${req.preferredTime}</span>
-          <span>📍 Location: ${req.location}</span>
-          <span>🔧 Mode: ${req.serviceMode}</span>
-          <span style="grid-column:1/3">📝 ${req.description}</span>
-          <span>🗓 Submitted: ${req.submittedOn}</span>
+          <span>📅 Date: ${escapeHtml(req.preferredDate)}</span>
+          <span>🕐 Time: ${escapeHtml(req.preferredTime)}</span>
+          <span>📍 Location: ${escapeHtml(req.location)}</span>
+          <span>🔧 Mode: ${escapeHtml(req.serviceMode)}</span>
+          <span style="grid-column:1/3">📝 ${escapeHtml(req.description)}</span>
+          <span>🗓 Submitted: ${escapeHtml(req.submittedOn)}</span>
         </div>
 
         <div class="request-card-actions">
-          ${req.status === 'completed' && !req.hasReview
-            ? `<button class="btn btn-success btn-sm"
-                 onclick="goToReview(${req.id})">
-                 ⭐ Write Review
-               </button>`
-            : ''}
-          ${req.status === 'completed' && req.hasReview
-  ? `<span class="text-muted">✅ Review submitted</span>
-    <button class="btn btn-danger btn-sm"
-      onclick="reportReview(${req.id})">
-      🚩 Report Review
-    </button>`
-  : ''}
+          ${actions}
         </div>
       </div>`;
   }).join('');
 }
 
-/** Jump to the Write Review tab, pre-selecting this request */
+async function handleRequestCardClick(e) {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const requestId = Number(btn.dataset.requestId);
+
+  if (action === 'go-review') {
+    goToReview(requestId);
+  } else if (action === 'report-review') {
+    await reportReview(requestId);
+  } else if (action === 'cancel-request') {
+    if (!confirm('Are you sure you want to cancel this pending request?')) return;
+    try {
+      await updateRequestStatus(requestId, 'cancelled');
+      await loadRequests();
+    } catch (err) {
+      alert('Could not cancel request: ' + err.message);
+    }
+  }
+}
+
 function goToReview(requestId) {
   activateTab('write-review');
   renderReviewForm(requestId);
 }
 
-
 /* ----------------------------------------------------------
-   SECTION 4: REVIEW ELIGIBLE LIST + FORM (FR22)
-   Only completed requests without a review show here.
+   REVIEW ELIGIBLE LIST + FORM (FR22)
    ---------------------------------------------------------- */
-
 function renderReviewEligibleList() {
-  const eligible = allRequests.filter(function(r) {
-    return r.status === 'completed' && !r.hasReview;
-  });
-
+  const eligible = allRequests.filter(r => r.status === 'completed' && !r.hasReview);
   const container = document.getElementById('review-eligible-list');
 
   if (eligible.length === 0) {
@@ -216,64 +342,57 @@ function renderReviewEligibleList() {
       <div class="request-card status-completed" style="margin-bottom:12px;">
         <div class="request-card-header">
           <div>
-            <div class="request-card-title">${req.service}</div>
-            <div class="request-card-sub">Provider: <strong>${req.providerName}</strong>  |  Date: ${req.preferredDate}</div>
+            <div class="request-card-title">${escapeHtml(req.service)}</div>
+            <div class="request-card-sub">Provider: <strong>${escapeHtml(req.providerName)}</strong> | Date: ${escapeHtml(req.preferredDate)}</div>
           </div>
           <span class="status-badge status-completed">Completed</span>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="renderReviewForm(${req.id})">
+        <button type="button" class="btn btn-primary btn-sm"
+                data-action="open-review-form" data-request-id="${Number(req.id)}">
           Write Review for this Request
         </button>
       </div>`;
   }).join('') + '<div id="active-review-form"></div>';
 }
 
-/**
- * renderReviewForm
- * Shows the star rating + comment form for a specific completed request.
- */
 function renderReviewForm(requestId) {
-  const req = allRequests.find(function(r) { return r.id === requestId; });
+  const req = allRequests.find(r => Number(r.id) === Number(requestId));
   if (!req) return;
 
   selectedRating = 0;
-
   const formArea = document.getElementById('active-review-form') ||
                    document.getElementById('review-eligible-list');
 
   formArea.innerHTML = `
-    <div class="review-form" id="review-form-${requestId}">
-      <h3>Review for: ${req.service} — ${req.providerName}</h3>
+    <div class="review-form" id="review-form-${Number(req.id)}">
+      <h3>Review for: ${escapeHtml(req.service)} — ${escapeHtml(req.providerName)}</h3>
 
       <label style="font-weight:600;font-size:13px;display:block;margin-bottom:8px;">
         Your Rating (1 to 5 stars) *
       </label>
-      <div class="star-rating" id="star-rating-${requestId}">
-        ${[1,2,3,4,5].map(function(n) {
-          return `<button type="button" class="star-btn" data-value="${n}"
-                    onclick="selectStar(${n}, '${requestId}')">★</button>`;
+      <div class="star-rating" id="star-rating-${Number(req.id)}">
+        ${[1, 2, 3, 4, 5].map(function(n) {
+          return `<button type="button" class="star-btn" data-action="select-star"
+                          data-value="${n}" data-request-id="${Number(req.id)}">★</button>`;
         }).join('')}
       </div>
-      <p id="rating-label-${requestId}" class="text-muted" style="margin-bottom:12px;">
+      <p id="rating-label-${Number(req.id)}" class="text-muted" style="margin-bottom:12px;">
         Click a star to rate
       </p>
 
       <label style="font-weight:600;font-size:13px;display:block;margin-bottom:5px;">
         Your Review *
       </label>
-      <textarea id="review-comment-${requestId}"
-                placeholder="Share your experience with this provider…"
-                style="width:100%;padding:11px;border:1.5px solid #d1d5db;border-radius:7px;
-                       font-family:inherit;font-size:14px;resize:vertical;min-height:90px;
-                       margin-bottom:14px;"></textarea>
+      <textarea id="review-comment-${Number(req.id)}"
+                placeholder="Share your experience with this provider…"></textarea>
 
       <div style="display:flex;gap:10px;">
-        <button class="btn btn-primary"
-                onclick="submitReviewForm(${requestId}, ${req.providerId})">
+        <button type="button" class="btn btn-primary"
+                data-action="submit-review" data-request-id="${Number(req.id)}">
           Submit Review
         </button>
-        <button class="btn btn-secondary"
-                onclick="document.getElementById('review-form-${requestId}').remove()">
+        <button type="button" class="btn btn-secondary"
+                data-action="cancel-review" data-request-id="${Number(req.id)}">
           Cancel
         </button>
       </div>
@@ -284,15 +403,29 @@ function renderReviewForm(requestId) {
     </div>`;
 }
 
-/**
- * selectStar
- * Highlights stars up to the clicked position.
- */
+async function handleReviewAreaClick(e) {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const requestId = Number(btn.dataset.requestId);
+
+  if (action === 'open-review-form') {
+    renderReviewForm(requestId);
+  } else if (action === 'select-star') {
+    selectStar(Number(btn.dataset.value), requestId);
+  } else if (action === 'submit-review') {
+    await submitReviewForm(requestId);
+  } else if (action === 'cancel-review') {
+    const el = document.getElementById('review-form-' + requestId);
+    if (el) el.remove();
+  }
+}
+
 function selectStar(value, requestId) {
   selectedRating = value;
-  const container  = document.getElementById('star-rating-' + requestId);
-  const label      = document.getElementById('rating-label-' + requestId);
-  const labels     = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+  const container = document.getElementById('star-rating-' + requestId);
+  const label     = document.getElementById('rating-label-' + requestId);
+  const labels    = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
 
   container.querySelectorAll('.star-btn').forEach(function(btn) {
     btn.classList.toggle('selected', Number(btn.dataset.value) <= value);
@@ -300,18 +433,13 @@ function selectStar(value, requestId) {
   label.textContent = value + ' / 5 — ' + labels[value];
 }
 
-/**
- * submitReviewForm
- * Validates and submits the review via api.js.
- * FR22: rating 1–5, one review per completed request.
- * FR27: validate rating range.
- */
-async function submitReviewForm(requestId, providerId) {
+async function submitReviewForm(requestId) {
   if (selectedRating < 1 || selectedRating > 5) {
     alert('Please select a star rating (1 to 5) before submitting.');
     return;
   }
-  const comment = document.getElementById('review-comment-' + requestId).value.trim();
+  const commentEl = document.getElementById('review-comment-' + requestId);
+  const comment = commentEl ? commentEl.value.trim() : '';
   if (!comment) {
     alert('Please write a short review before submitting.');
     return;
@@ -320,59 +448,54 @@ async function submitReviewForm(requestId, providerId) {
   try {
     await submitReview({
       requestId,
-      providerId,
-      customerId: currentUser.id,
-      rating:  selectedRating,
+      rating: selectedRating,
       comment
     });
     alert('Review submitted successfully! Thank you for your feedback.');
-    // Reload requests to update hasReview flag
     await loadRequests();
     activateTab('my-requests');
   } catch (err) {
     alert('Could not submit review: ' + err.message);
   }
 }
-// Report an already-submitted review (FR24)
-async function reportReview(requestId) {
-  const reason = prompt("Please enter the reason for reporting this review:");
 
-  if (!reason || !reason.trim()) {
-    return;
-  }
+async function reportReview(requestId) {
+  const reason = prompt('Please enter the reason for reporting this review:');
+  if (!reason || !reason.trim()) return;
 
   try {
     await submitReport({
-      type: "review",
-      targetId: requestId,
-      reason: reason.trim(),
-      reporterId: currentUser.id
+      type: 'review',
+      targetId: Number(requestId),
+      reason: reason.trim()
     });
-
-    alert("Review reported successfully. The admin will review it.");
+    alert('Review reported successfully. The admin will review it.');
   } catch (err) {
-    alert("Could not report review: " + err.message);
+    alert('Could not report review: ' + err.message);
   }
 }
 
 /* ----------------------------------------------------------
-   SECTION 5: NEW SERVICE REQUEST (FR19)
+   NEW SERVICE REQUEST (FR19)
    ---------------------------------------------------------- */
-
 async function handleNewRequest(event) {
   event.preventDefault();
   const form = event.target;
 
-  const providerName  = form.querySelector('#req-provider').value.trim();
-  const service       = form.querySelector('#req-service').value.trim();
+  const provSelect    = form.querySelector('#req-provider');
+  const svcSelect     = form.querySelector('#req-service');
+  const providerId    = Number(provSelect.value);
+  const serviceId     = Number(svcSelect.value);
+  const selectedSvc   = svcSelect.options[svcSelect.selectedIndex];
+  const serviceName   = selectedSvc ? (selectedSvc.dataset.serviceName || selectedSvc.textContent) : '';
   const preferredDate = form.querySelector('#req-date').value;
   const preferredTime = form.querySelector('#req-time').value;
   const location      = form.querySelector('#req-location').value.trim();
   const serviceMode   = form.querySelector('#req-mode').value;
   const description   = form.querySelector('#req-desc').value.trim();
 
-  if (!providerName || !service || !preferredDate || !preferredTime || !location || !serviceMode || !description) {
-    alert('Please fill in all required fields.');
+  if (!providerId || !serviceId || !preferredDate || !preferredTime || !location || !serviceMode || !description) {
+    alert('Please select a provider, a service, and fill in all required fields.');
     return;
   }
 
@@ -382,20 +505,18 @@ async function handleNewRequest(event) {
 
   try {
     await submitServiceRequest({
-      customerId:   currentUser.id,
-      customerName: currentUser.name,
-      providerId:   selectedProviderId,
-      providerName,
-      service,
+      providerId,
+      serviceId,
+      service: serviceName,
       preferredDate,
       preferredTime,
       location,
       serviceMode,
       description
     });
-    selectedProviderId = null;
     alert('Service request submitted successfully!\n\nThe provider will review and accept or reject it.\nYou can track the status in "My Requests".');
     form.reset();
+    resetServiceDropdown('Select a provider first');
     await loadRequests();
     activateTab('my-requests');
   } catch (err) {
@@ -406,11 +527,9 @@ async function handleNewRequest(event) {
   }
 }
 
-
 /* ----------------------------------------------------------
-   SECTION 6: ACCOUNT UPDATE (FR4)
+   ACCOUNT UPDATE (FR4)
    ---------------------------------------------------------- */
-
 async function handleAccountUpdate(event) {
   event.preventDefault();
 
@@ -441,10 +560,7 @@ async function handleAccountUpdate(event) {
 
     currentUser = Object.assign({}, currentUser, updated);
     saveSessionUser(currentUser);
-
-    document.getElementById('dash-welcome').textContent = 'Welcome back, ' + currentUser.name + '!';
-    document.getElementById('dash-email').textContent   = currentUser.email;
-    document.getElementById('nav-user-name').textContent = 'Hi, ' + currentUser.name.split(' ')[0];
+    updateHeaderUser();
     document.getElementById('acc-old-pass').value = '';
     document.getElementById('acc-new-pass').value = '';
 
@@ -457,11 +573,6 @@ async function handleAccountUpdate(event) {
   }
 }
 
-
-/* ----------------------------------------------------------
-   SECTION 7: LOAD ACCOUNT FORM WITH CURRENT DATA
-   ---------------------------------------------------------- */
-
 function prefillAccountForm() {
   if (currentUser) {
     document.getElementById('acc-name').value  = currentUser.name  || '';
@@ -470,11 +581,4 @@ function prefillAccountForm() {
   }
 }
 
-
-/* ----------------------------------------------------------
-   RUN
-   ---------------------------------------------------------- */
-window.addEventListener('DOMContentLoaded', function() {
-  initCustomerDashboard();
-  prefillAccountForm();
-});
+window.addEventListener('DOMContentLoaded', initCustomerDashboard);

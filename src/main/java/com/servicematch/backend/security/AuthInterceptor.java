@@ -2,7 +2,6 @@ package com.servicematch.backend.security;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
-import com.servicematch.backend.security.JwtUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -16,9 +15,17 @@ public class AuthInterceptor implements HandlerInterceptor {
         this.jwtUtil = jwtUtil;
     }
 
+    private static boolean isPublicProviderGet(HttpServletRequest request) {
+        if (!"GET".equalsIgnoreCase(request.getMethod())) {
+            return false;
+        }
+        String uri = request.getRequestURI();
+        return uri != null && uri.matches("^/api/providers/\\d+(?:/services|/reviews)?$");
+    }
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        if (request.getMethod().equals("OPTIONS")) {
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod()) || isPublicProviderGet(request)) {
             return true;
         }
 
@@ -29,15 +36,20 @@ public class AuthInterceptor implements HandlerInterceptor {
 
         Claims claims;
         try {
-            claims = jwtUtil.parse(header.substring(7));
+            claims = jwtUtil.parse(header.substring(7).trim());
         } catch (Exception e) {
             return reject(response, 401, "Invalid or expired token");
         }
 
-        Long userId = ((Number) claims.get("userId")).longValue();
-        String role = (String) claims.get("role");
+        Object rawUserId = claims.get("userId");
+        Object rawRole = claims.get("role");
+        if (!(rawUserId instanceof Number) || !(rawRole instanceof String role) || role.isBlank()) {
+            return reject(response, 401, "Invalid token claims");
+        }
 
-        if (request.getRequestURI().startsWith("/api/admin") && !role.equals("admin")) {
+        Long userId = ((Number) rawUserId).longValue();
+
+        if (request.getRequestURI().startsWith("/api/admin") && !"admin".equals(role)) {
             return reject(response, 403, "Admins only");
         }
 
@@ -49,7 +61,9 @@ public class AuthInterceptor implements HandlerInterceptor {
     private boolean reject(HttpServletResponse response, int status, String message) throws Exception {
         response.setStatus(status);
         response.setContentType("application/json");
-        response.getWriter().write("{\"message\":\"" + message + "\"}");
+        response.setCharacterEncoding("UTF-8");
+        String safe = message == null ? "" : message.replace("\\", "\\\\").replace("\"", "\\\"");
+        response.getWriter().write("{\"message\":\"" + safe + "\"}");
         return false;
     }
 }

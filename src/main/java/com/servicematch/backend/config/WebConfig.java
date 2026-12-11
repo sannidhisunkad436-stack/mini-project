@@ -19,11 +19,17 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/api/**")
-                .excludePathPatterns("/api/health", "/api/login", "/api/register",
-                        "/api/providers/verified", "/api/providers/search");
+                .excludePathPatterns(
+                        "/api/health",
+                        "/api/login",
+                        "/api/register",
+                        "/api/categories",
+                        "/api/providers/verified",
+                        "/api/providers/search"
+                );
     }
 
-    // Development only: lets the frontend (opened from a file) call this backend
+    // Development only: lets the frontend (opened from a file or local server) call this backend
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")

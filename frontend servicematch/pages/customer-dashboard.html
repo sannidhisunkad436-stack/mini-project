@@ -18,7 +18,7 @@
     <a href="../index.html">Home</a>
     <a href="../index.html#search">Search Services</a>
     <span id="nav-user-name" class="nav-user-name"></span>
-    <button onclick="logout()" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;">Logout</button>
+    <button type="button" id="cust-logout-btn" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;">Logout</button>
   </div>
 </nav>
 
@@ -91,15 +91,17 @@
       <form id="form-new-request" novalidate>
 
         <div class="form-group">
-          <label for="req-provider">Service Provider Name</label>
-          <input type="text" id="req-provider" name="providerName"
-                 placeholder="Provider name (from search results)" required />
+          <label for="req-provider">Service Provider</label>
+          <select id="req-provider" name="providerId" required>
+            <option value="">Select a verified provider</option>
+          </select>
         </div>
 
         <div class="form-group">
           <label for="req-service">Service Required</label>
-          <input type="text" id="req-service" name="service"
-                 placeholder="e.g. Pipe Repair, Math Tutoring, Event Planning" required />
+          <select id="req-service" name="serviceId" required>
+            <option value="">Select a provider first</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -196,7 +198,7 @@
         <button type="submit" class="btn btn-primary">Update Account</button>
       </form>
       <div class="auth-notice" style="margin-top:16px;">
-        ℹ️ In SAMPLE_MODE, account changes are saved in browser storage and persist across reloads. When Engine 1 backend is connected, updates sync to the database.
+        Account updates are validated and persisted directly to PostgreSQL.
       </div>
     </div>
   </div>

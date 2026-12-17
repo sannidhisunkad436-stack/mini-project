@@ -10,7 +10,7 @@
   Set DEMO_MODE = false when your Spring Boot + PostgreSQL
   backend is running on http://localhost:8080.
    ---------------------------------------------------------- */
-const DEMO_MODE = true;
+const DEMO_MODE = false;
 const API_BASE_URL = 'http://localhost:8080/api';
 
 /* ----------------------------------------------------------

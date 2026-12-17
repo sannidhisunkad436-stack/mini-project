@@ -6,251 +6,324 @@
   <title>Provider Dashboard – ServiceMatch</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
 </head>
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar" role="navigation">
-  <a href="../index.html" class="logo">ServiceMatch</a>
-  <div class="nav-links">
-    <a href="../index.html">Home</a>
-    <span id="nav-user-name" class="nav-user-name"></span>
-    <button type="button" id="prov-logout-btn" class="btn btn-sm" style="background:#fee2e2;color:#991b1b;">Logout</button>
-  </div>
-</nav>
+<div class="app-shell">
+  <!-- SLIM ICON RAIL (Photo 1 Inspired) -->
+  <aside class="app-rail" aria-label="Quick navigation">
+    <a href="../index.html" class="rail-brand" title="ServiceMatch Home" aria-label="ServiceMatch Home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </a>
 
-<!-- DASHBOARD HEADER -->
-<div class="dashboard-header">
-  <h1 id="dash-welcome">Welcome!</h1>
-  <p id="dash-business"></p>
-  <span class="role-badge">Service Provider</span>
-  <span id="dash-verification" class="status-badge" style="margin-left:10px;"></span>
-</div>
+    <a href="../index.html" class="rail-link" title="Public Marketplace" aria-label="Public Marketplace">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </a>
 
-<!-- DASHBOARD BODY -->
-<div class="dashboard-body">
+    <button type="button" class="rail-link active" title="Incoming Requests" aria-label="Incoming Requests"
+            onclick="document.querySelector('[data-tab=\'prov-requests\']')?.click()">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    </button>
 
-  <!-- STAT CARDS -->
-  <div class="stat-cards">
-    <div class="stat-card">
-      <span class="stat-number" id="stat-incoming">0</span>
-      <span class="stat-label">Incoming Requests</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-number" id="stat-prov-accepted">0</span>
-      <span class="stat-label">Accepted</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-number" id="stat-prov-completed">0</span>
-      <span class="stat-label">Completed</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-number" id="stat-prov-rating">—</span>
-      <span class="stat-label">My Rating</span>
-    </div>
-  </div>
+    <button type="button" class="rail-link" title="My Services" aria-label="My Services"
+            onclick="document.querySelector('[data-tab=\'prov-services\']')?.click()">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+      </svg>
+    </button>
 
-  <!-- TAB NAVIGATION -->
-  <div class="dash-tabs" role="tablist">
-    <button class="dash-tab active" data-tab="prov-requests">📋 Incoming Requests</button>
-    <button class="dash-tab"        data-tab="prov-profile" >👤 My Profile</button>
-    <button class="dash-tab"        data-tab="prov-services">🛠️ My Services</button>
-    <button class="dash-tab"        data-tab="prov-avail"   >📅 Availability</button>
-  </div>
+    <button type="button" class="rail-link" title="Availability" aria-label="Availability"
+            onclick="document.querySelector('[data-tab=\'prov-avail\']')?.click()">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+    </button>
 
-  <!-- ============================================
-       TAB 1: INCOMING REQUESTS (FR20)
-  ============================================ -->
-  <div class="tab-panel active" id="tab-prov-requests">
-    <p class="section-heading">Incoming Service Requests</p>
-    <p class="section-subheading">
-      Accept or reject requests from customers. Mark accepted requests as completed once the service is delivered.
-      Note: FR21 — the backend prevents two confirmed bookings from overlapping.
-    </p>
+    <div class="rail-spacer"></div>
+  </aside>
 
-    <!-- Filter bar -->
-    <div id="prov-filter-bar" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-sm btn-primary"   data-filter="all">All</button>
-      <button type="button" class="btn btn-sm btn-secondary" data-filter="pending">Pending</button>
-      <button type="button" class="btn btn-sm btn-secondary" data-filter="accepted">Accepted</button>
-      <button type="button" class="btn btn-sm btn-secondary" data-filter="completed">Completed</button>
-      <button type="button" class="btn btn-sm btn-secondary" data-filter="rejected">Rejected</button>
+  <!-- SECONDARY NAVIGATION SIDEBAR -->
+  <aside class="app-sidebar" aria-label="Provider menu">
+    <div class="sidebar-brand-block">
+      <div class="sidebar-brand-title">ServiceMatch</div>
+      <div class="sidebar-brand-sub">Provider Workspace</div>
     </div>
 
-    <div id="prov-requests-container">
-      <div class="empty-state"><p>Loading requests…</p></div>
-    </div>
-  </div>
-
-  <!-- ============================================
-       TAB 2: MY PROFILE (FR7)
-  ============================================ -->
-  <div class="tab-panel" id="tab-prov-profile">
-    <p class="section-heading">My Provider Profile</p>
-    <p class="section-subheading">
-      Manage your professional profile. Verification status and customer rating are
-      set by the system — you cannot edit them directly (FR7).
-    </p>
-
-    <div class="form-card" style="max-width:640px;">
-      <h3>Profile Information</h3>
-      <form id="form-prov-profile" novalidate>
-
-        <div class="form-group">
-          <label>Business / Professional Name</label>
-          <input type="text" id="prov-business-name" name="businessName"
-                 placeholder="Your business or professional name" required />
-        </div>
-
-        <div class="form-group">
-          <label>Years of Experience</label>
-          <input type="number" id="prov-experience" name="experience"
-                 placeholder="e.g. 5" min="0" max="50" required />
-        </div>
-
-        <div class="form-group">
-          <label>Starting Price (₹)</label>
-          <input type="number" id="prov-price" name="startingPrice"
-                 placeholder="Indicative charge (must be ≥ 0)" min="0" required />
-          <small class="text-muted">FR27: Price cannot be negative.</small>
-        </div>
-
-        <div class="form-group">
-          <label>Service Location / Area</label>
-          <input type="text" id="prov-location" name="location"
-                 placeholder="City or area you serve" required />
-        </div>
-
-        <div class="form-group">
-          <label>Description of Services</label>
-          <textarea id="prov-description" name="description"
-                    placeholder="Describe what you offer, your specialisation, qualifications…"
-                    style="min-height:100px;" required></textarea>
-        </div>
-
-        <!-- Read-only fields (FR7: provider cannot edit these) -->
-        <div class="form-group">
-          <label>Verification Status
-            <span class="text-muted">(set by Admin — read only)</span>
-          </label>
-          <input type="text" id="prov-verification" name="verificationStatus"
-                 readonly style="background-color:#F2FAF9;cursor:not-allowed;" />
-        </div>
-
-        <div class="form-group">
-          <label>Customer Rating
-            <span class="text-muted">(calculated from reviews — read only)</span>
-          </label>
-          <input type="text" id="prov-rating" name="rating"
-                 readonly style="background-color:#F2FAF9;cursor:not-allowed;" />
-        </div>
-
-        <button type="submit" class="btn btn-primary">Save Profile Changes</button>
-      </form>
-
-      <div class="auth-notice" style="margin-top:16px;">
-        Profile updates are validated and persisted directly to PostgreSQL.
+    <div>
+      <div class="sidebar-section-label">Manage</div>
+      <div class="dash-tabs" role="tablist">
+        <button type="button" class="dash-tab active" data-tab="prov-requests">
+          <span>📋</span> <span>Incoming Requests</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="prov-profile">
+          <span>👤</span> <span>My Profile</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="prov-services">
+          <span>🛠️</span> <span>My Services</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="prov-avail">
+          <span>📅</span> <span>Availability</span>
+        </button>
       </div>
     </div>
-  </div>
 
-  <!-- ============================================
-       TAB 3: MY SERVICES
-  ============================================ -->
-  <div class="tab-panel" id="tab-prov-services">
-    <p class="section-heading">Manage My Services</p>
-    <p class="section-subheading">
-      Add or update the services customers can book from you.
-    </p>
+    <div class="sidebar-footer-card">
+      <strong>Availability Tip</strong><br />
+      Keep your date &amp; time slots updated so customers find you in search results.
+    </div>
+  </aside>
 
-    <div class="form-card" style="max-width:640px;margin-bottom:24px;">
-      <h3 id="svc-form-title">Add Service</h3>
-      <form id="form-prov-service" novalidate>
-        <input type="hidden" id="svc-edit-id" value="" />
-        <div class="form-group">
-          <label for="svc-category">Category *</label>
-          <select id="svc-category" required>
-            <option value="">Select Category</option>
+  <!-- MAIN WORKSPACE -->
+  <div class="app-main">
+    <header class="workspace-topbar">
+      <div class="topbar-breadcrumbs">
+        <a href="../index.html" style="text-decoration:none;">ServiceMatch</a>
+        <span>/</span>
+        <strong>Provider Dashboard</strong>
+      </div>
+      <div class="topbar-actions">
+        <a href="../index.html" class="btn btn-outline btn-sm">View Marketplace</a>
+        <span id="nav-user-name" class="nav-user-name"></span>
+        <button type="button" id="prov-logout-btn" class="btn btn-sm btn-logout-soft">Logout</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD BODY -->
+    <main class="dashboard-body">
+
+      <!-- DASHBOARD HEADER -->
+      <div class="dashboard-header">
+        <div>
+          <h1 id="dash-welcome">Welcome!</h1>
+          <p id="dash-business"></p>
+        </div>
+        <div class="dashboard-header-badges">
+          <span class="role-badge">Service Provider</span>
+          <span id="dash-verification" class="status-badge"></span>
+        </div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="stat-cards">
+        <div class="stat-card">
+          <span class="stat-number" id="stat-incoming">0</span>
+          <span class="stat-label">Incoming Requests</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="stat-prov-accepted">0</span>
+          <span class="stat-label">Accepted</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="stat-prov-completed">0</span>
+          <span class="stat-label">Completed</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="stat-prov-rating">—</span>
+          <span class="stat-label">My Rating</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: INCOMING REQUESTS (FR20) -->
+      <div class="tab-panel active" id="tab-prov-requests">
+        <p class="section-heading">Incoming Service Requests</p>
+        <p class="section-subheading">
+          Accept or reject requests from customers. Mark accepted requests as completed once the service is delivered.
+          Note: FR21 — the backend prevents two confirmed bookings from overlapping.
+        </p>
+
+        <!-- Filter bar -->
+        <div id="prov-filter-bar" style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-primary"   data-filter="all">All</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-filter="pending">Pending</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-filter="accepted">Accepted</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-filter="completed">Completed</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-filter="rejected">Rejected</button>
+        </div>
+
+        <div id="prov-requests-container">
+          <div class="empty-state"><p>Loading requests…</p></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MY PROFILE (FR7) -->
+      <div class="tab-panel" id="tab-prov-profile">
+        <p class="section-heading">My Provider Profile</p>
+        <p class="section-subheading">
+          Manage your professional profile. Verification status and customer rating are
+          set by the system — you cannot edit them directly (FR7).
+        </p>
+
+        <div class="form-card" style="max-width:640px;">
+          <h3>Profile Information</h3>
+          <form id="form-prov-profile" novalidate>
+
+            <div class="form-group">
+              <label for="prov-business-name">Business / Professional Name</label>
+              <input type="text" id="prov-business-name" name="businessName"
+                    placeholder="Your business or professional name" required />
+            </div>
+
+            <div class="form-group">
+              <label for="prov-experience">Years of Experience</label>
+              <input type="number" id="prov-experience" name="experience"
+                    placeholder="e.g. 5" min="0" max="50" required />
+            </div>
+
+            <div class="form-group">
+              <label for="prov-price">Starting Price (₹)</label>
+              <input type="number" id="prov-price" name="startingPrice"
+                    placeholder="Indicative charge (must be ≥ 0)" min="0" required />
+              <small class="text-muted">FR27: Price cannot be negative.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="prov-location">Service Location / Area</label>
+              <input type="text" id="prov-location" name="location"
+                    placeholder="City or area you serve" required />
+            </div>
+
+            <div class="form-group">
+              <label for="prov-description">Description of Services</label>
+              <textarea id="prov-description" name="description"
+                        placeholder="Describe what you offer, your specialisation, qualifications…"
+                        style="min-height:100px;" required></textarea>
+            </div>
+
+            <!-- Read-only fields (FR7: provider cannot edit these) -->
+            <div class="form-group">
+              <label for="prov-verification">Verification Status
+                <span class="text-muted">(set by Admin — read only)</span>
+              </label>
+              <input type="text" id="prov-verification" name="verificationStatus"
+                    readonly style="background-color:var(--sm-mint);cursor:not-allowed;" />
+            </div>
+
+            <div class="form-group">
+              <label for="prov-rating">Customer Rating
+                <span class="text-muted">(calculated from reviews — read only)</span>
+              </label>
+              <input type="text" id="prov-rating" name="rating"
+                    readonly style="background-color:var(--sm-mint);cursor:not-allowed;" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+          </form>
+
+          <div class="auth-notice" style="margin-top:16px;">
+            Profile updates are validated and persisted directly to PostgreSQL.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MY SERVICES -->
+      <div class="tab-panel" id="tab-prov-services">
+        <p class="section-heading">Manage My Services</p>
+        <p class="section-subheading">
+          Add or update the services customers can book from you.
+        </p>
+
+        <div class="form-card" style="max-width:640px;margin-bottom:24px;">
+          <h3 id="svc-form-title">Add Service</h3>
+          <form id="form-prov-service" novalidate>
+            <input type="hidden" id="svc-edit-id" value="" />
+            <div class="form-group">
+              <label for="svc-category">Category *</label>
+              <select id="svc-category" required>
+                <option value="">Select Category</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="svc-name">Service Name *</label>
+              <input type="text" id="svc-name" placeholder="e.g. Pipe Repair, Kitchen Plumbing" required />
+            </div>
+            <div class="form-group">
+              <label for="svc-price">Price (₹) *</label>
+              <input type="number" id="svc-price" placeholder="e.g. 500" min="0" required />
+            </div>
+            <div class="form-group">
+              <label for="svc-desc">Description</label>
+              <textarea id="svc-desc" placeholder="Describe this service…"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="submit" id="svc-submit-btn" class="btn btn-primary">Add Service</button>
+              <button type="button" id="svc-cancel-btn" class="btn btn-secondary hidden">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table" id="prov-services-table">
+            <thead>
+              <tr>
+                <th>Service Name</th>
+                <th>Category</th>
+                <th>Price (₹)</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: AVAILABILITY (FR8) -->
+      <div class="tab-panel" id="tab-prov-avail">
+        <p class="section-heading">Manage Availability</p>
+        <p class="section-subheading">
+          Add available dates and time slots so customers can find you in search results.
+          FR8: Availability is stored per date and time slot, not as a simple on/off flag.
+        </p>
+
+        <div class="availability-manager">
+          <label for="avail-date">Add Available Date</label>
+          <input type="date" id="avail-date" />
+
+          <label for="avail-time">Time Slot</label>
+          <select id="avail-time">
+            <option value="Morning">Morning</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Evening">Evening</option>
           </select>
+
+          <button type="button" id="add-avail-btn" class="btn btn-primary" style="margin-bottom:16px;">
+            Add Slot
+          </button>
+
+          <p style="font-weight:600;font-size:13px;margin-bottom:8px;">Current Availability:</p>
+          <ul class="availability-list" id="avail-list">
+            <li style="color:#888;font-style:italic;">Loading…</li>
+          </ul>
+
+          <div class="auth-notice" style="margin-top:16px;">
+            Availability slots are saved to PostgreSQL and synced with search results.
+          </div>
         </div>
-        <div class="form-group">
-          <label for="svc-name">Service Name *</label>
-          <input type="text" id="svc-name" placeholder="e.g. Pipe Repair, Kitchen Plumbing" required />
-        </div>
-        <div class="form-group">
-          <label for="svc-price">Price (₹) *</label>
-          <input type="number" id="svc-price" placeholder="e.g. 500" min="0" required />
-        </div>
-        <div class="form-group">
-          <label for="svc-desc">Description</label>
-          <textarea id="svc-desc" placeholder="Describe this service…"></textarea>
-        </div>
-        <div style="display:flex;gap:10px;">
-          <button type="submit" id="svc-submit-btn" class="btn btn-primary">Add Service</button>
-          <button type="button" id="svc-cancel-btn" class="btn btn-secondary hidden">Cancel</button>
-        </div>
-      </form>
-    </div>
-
-    <div class="table-responsive">
-      <table class="table" id="prov-services-table">
-        <thead>
-          <tr>
-            <th>Service Name</th>
-            <th>Category</th>
-            <th>Price (₹)</th>
-            <th>Description</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- ============================================
-       TAB 3: AVAILABILITY (FR8)
-  ============================================ -->
-  <div class="tab-panel" id="tab-prov-avail">
-    <p class="section-heading">Manage Availability</p>
-    <p class="section-subheading">
-      Add available dates and time slots so customers can find you in search results.
-      FR8: Availability is stored per date and time slot, not as a simple on/off flag.
-    </p>
-
-    <div class="availability-manager">
-      <label for="avail-date">Add Available Date</label>
-      <input type="date" id="avail-date" />
-
-      <label>Time Slot</label>
-      <select id="avail-time">
-        <option value="Morning">Morning</option>
-        <option value="Afternoon">Afternoon</option>
-        <option value="Evening">Evening</option>
-      </select>
-
-      <button type="button" id="add-avail-btn" class="btn btn-primary" style="margin-bottom:16px;">
-        Add Slot
-      </button>
-
-      <p style="font-weight:600;font-size:13px;margin-bottom:8px;">Current Availability:</p>
-      <ul class="availability-list" id="avail-list">
-        <li style="color:#888;font-style:italic;">Loading…</li>
-      </ul>
-
-      <div class="auth-notice" style="margin-top:16px;">
-        Availability slots are saved to PostgreSQL and synced with search results.
       </div>
-    </div>
-  </div>
 
-</div><!-- end .dashboard-body -->
+    </main>
 
-<footer class="footer">
-  <p>&copy; 2026 <span>ServiceMatch</span> &nbsp;|&nbsp; Provider Dashboard</p>
-</footer>
+    <footer class="footer">
+      <p>&copy; 2026 <span>ServiceMatch</span> &nbsp;|&nbsp; Provider Dashboard</p>
+    </footer>
+  </div><!-- end .app-main -->
+</div><!-- end .app-shell -->
 
 <script src="../js/api.js"></script>
 <script src="../js/auth.js"></script>

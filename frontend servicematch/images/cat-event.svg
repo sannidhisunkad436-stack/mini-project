@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bgEvent" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2F1EF"/>
+      <stop offset="100%" stop-color="#B7E2F4"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#bgEvent)"/>
+  <circle cx="64" cy="46" r="36" fill="#FFFFFF" fill-opacity="0.5"/>
+  <circle cx="256" cy="136" r="38" fill="#FFEA1F" fill-opacity="0.32"/>
+  <ellipse cx="160" cy="146" rx="88" ry="10" fill="#10292D" fill-opacity="0.1"/>
+  <!-- Festive Arch / Card -->
+  <path d="M104 140V88C104 57.0721 129.072 32 160 32C190.928 32 216 57.0721 216 88V140" fill="#FFFFFF" stroke="#10292D" stroke-width="3"/>
+  <!-- Balloons -->
+  <ellipse cx="136" cy="84" rx="18" ry="22" fill="#FFEA1F" stroke="#10292D" stroke-width="2.6"/>
+  <ellipse cx="182" cy="76" rx="20" ry="24" fill="#B7E2F4" stroke="#10292D" stroke-width="2.6"/>
+  <ellipse cx="160" cy="100" rx="17" ry="21" fill="#E2F1EF" stroke="#10292D" stroke-width="2.6"/>
+  <path d="M136 106C136 122 148 128 148 139" stroke="#10292D" stroke-width="2" stroke-linecap="round"/>
+  <path d="M182 100C182 118 170 128 170 139" stroke="#10292D" stroke-width="2" stroke-linecap="round"/>
+  <path d="M160 121V139" stroke="#10292D" stroke-width="2" stroke-linecap="round"/>
+  <!-- Sparkles -->
+  <path d="M78 72L81 79L88 82L81 85L78 92L75 85L68 82L75 79Z" fill="#FFEA1F" stroke="#10292D" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M242 54L245 61L252 64L245 67L242 74L239 67L232 64L239 61Z" fill="#FFFFFF" stroke="#10292D" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

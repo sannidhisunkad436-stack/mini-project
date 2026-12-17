@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bgTech" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DCF1FA"/>
+      <stop offset="100%" stop-color="#BDD6D2"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#bgTech)"/>
+  <circle cx="268" cy="140" r="42" fill="#FFFFFF" fill-opacity="0.45"/>
+  <circle cx="56" cy="40" r="32" fill="#FFEA1F" fill-opacity="0.34"/>
+  <ellipse cx="160" cy="146" rx="92" ry="10" fill="#10292D" fill-opacity="0.1"/>
+  <!-- Laptop Screen -->
+  <rect x="88" y="44" width="144" height="86" rx="10" fill="#10292D"/>
+  <rect x="96" y="52" width="128" height="70" rx="5" fill="#FFFFFF"/>
+  <!-- Code / Diagnostics Bars -->
+  <rect x="108" y="64" width="52" height="10" rx="4" fill="#B7E2F4"/>
+  <rect x="108" y="82" width="84" height="8" rx="4" fill="#E2F1EF"/>
+  <rect x="108" y="96" width="64" height="8" rx="4" fill="#BDD6D2"/>
+  <circle cx="198" cy="86" r="14" fill="#FFEA1F" stroke="#10292D" stroke-width="2.4"/>
+  <path d="M193 86L197 90L204 82" stroke="#10292D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Laptop Base -->
+  <path d="M68 132H252L242 144H78L68 132Z" fill="#E2F1EF" stroke="#10292D" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="142" y="135" width="36" height="4" rx="2" fill="#10292D"/>
+</svg>

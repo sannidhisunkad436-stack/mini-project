@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bgClean" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2F1EF"/>
+      <stop offset="100%" stop-color="#B7E2F4"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#bgClean)"/>
+  <circle cx="62" cy="44" r="34" fill="#FFFFFF" fill-opacity="0.55"/>
+  <circle cx="264" cy="142" r="36" fill="#BDD6D2" fill-opacity="0.6"/>
+  <ellipse cx="160" cy="146" rx="84" ry="10" fill="#10292D" fill-opacity="0.1"/>
+  <!-- Spray Bottle -->
+  <path d="M124 72H164L174 138H114L124 72Z" fill="#FFFFFF" stroke="#10292D" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="131" y="54" width="26" height="18" rx="4" fill="#B7E2F4" stroke="#10292D" stroke-width="2.6"/>
+  <path d="M124 44H168L178 52H124V44Z" fill="#10292D"/>
+  <path d="M168 48H182" stroke="#10292D" stroke-width="3" stroke-linecap="round"/>
+  <rect x="128" y="92" width="32" height="24" rx="5" fill="#FFEA1F" stroke="#10292D" stroke-width="2.2"/>
+  <!-- Bubbles & Sparkles -->
+  <circle cx="204" cy="64" r="12" fill="#FFFFFF" stroke="#10292D" stroke-width="2.4"/>
+  <circle cx="228" cy="88" r="9" fill="#DCF1FA" stroke="#10292D" stroke-width="2.2"/>
+  <circle cx="202" cy="110" r="15" fill="#FFEA1F" stroke="#10292D" stroke-width="2.4"/>
+  <path d="M84 82L87 89L94 92L87 95L84 102L81 95L74 92L81 89Z" fill="#FFEA1F" stroke="#10292D" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

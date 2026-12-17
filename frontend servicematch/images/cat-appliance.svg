@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bgAppliance" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DCF1FA"/>
+      <stop offset="100%" stop-color="#E2F1EF"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#bgAppliance)"/>
+  <circle cx="262" cy="40" r="36" fill="#FFEA1F" fill-opacity="0.34"/>
+  <circle cx="58" cy="144" r="34" fill="#FFFFFF" fill-opacity="0.55"/>
+  <ellipse cx="160" cy="146" rx="88" ry="10" fill="#10292D" fill-opacity="0.1"/>
+  <!-- Washing Machine Body -->
+  <rect x="92" y="42" width="96" height="98" rx="12" fill="#FFFFFF" stroke="#10292D" stroke-width="3"/>
+  <line x1="92" y1="64" x2="188" y2="64" stroke="#10292D" stroke-width="2.6"/>
+  <!-- Control Panel -->
+  <rect x="102" y="49" width="24" height="9" rx="3" fill="#B7E2F4" stroke="#10292D" stroke-width="2"/>
+  <circle cx="156" cy="53.5" r="4.5" fill="#FFEA1F" stroke="#10292D" stroke-width="2"/>
+  <circle cx="172" cy="53.5" r="4.5" fill="#E2F1EF" stroke="#10292D" stroke-width="2"/>
+  <!-- Drum Window -->
+  <circle cx="140" cy="101" r="26" fill="#DCF1FA" stroke="#10292D" stroke-width="3"/>
+  <circle cx="140" cy="101" r="17" fill="#B7E2F4" stroke="#10292D" stroke-width="2.2"/>
+  <path d="M126 102C131 96 137 106 143 100C147 96 151 98 154 101" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Mini AC / Fridge Card -->
+  <rect x="196" y="48" width="52" height="28" rx="7" fill="#FFFFFF" stroke="#10292D" stroke-width="2.6"/>
+  <line x1="204" y1="64" x2="240" y2="64" stroke="#10292D" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M210 82C210 85 208 87 208 90M222 82C222 85 220 87 220 90M234 82C234 85 232 87 232 90" stroke="#10292D" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Wrench Badge -->
+  <circle cx="212" cy="116" r="24" fill="#FFEA1F" stroke="#10292D" stroke-width="2.8"/>
+  <path d="M220.5 106.5C217.7 103.7 213.4 103.5 210.4 106C208.2 107.8 207.5 110.9 208.6 113.5L200.4 121.7C199.3 122.8 199.3 124.6 200.4 125.7C201.5 126.8 203.3 126.8 204.4 125.7L212.6 117.5C215.2 118.6 218.3 117.9 220.1 115.7C222.6 112.7 222.4 108.4 219.6 105.6L216.4 108.8L213.6 106L216.8 102.8" fill="#FFFFFF" stroke="#10292D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Sparkle -->
+  <path d="M70 58L73 64L79 67L73 70L70 76L67 70L61 67L67 64Z" fill="#FFEA1F" stroke="#10292D" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

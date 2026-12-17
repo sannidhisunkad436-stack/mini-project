@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bgHome" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2F1EF"/>
+      <stop offset="100%" stop-color="#B7E2F4"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#bgHome)"/>
+  <circle cx="268" cy="38" r="42" fill="#FFFFFF" fill-opacity="0.45"/>
+  <circle cx="52" cy="148" r="34" fill="#FFEA1F" fill-opacity="0.35"/>
+  <ellipse cx="160" cy="146" rx="86" ry="10" fill="#10292D" fill-opacity="0.1"/>
+  <!-- Cozy House -->
+  <path d="M98 84L154 40L210 84V138C210 141.314 207.314 144 204 144H104C100.686 144 98 141.314 98 138V84Z" fill="#FFFFFF" stroke="#10292D" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M86 88L154 34L222 88" stroke="#10292D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="139" y="102" width="30" height="42" rx="4" fill="#B7E2F4" stroke="#10292D" stroke-width="2.6"/>
+  <circle cx="163" cy="124" r="2.2" fill="#10292D"/>
+  <rect x="112" y="88" width="20" height="18" rx="3" fill="#FFEA1F" stroke="#10292D" stroke-width="2.4"/>
+  <rect x="176" y="88" width="20" height="18" rx="3" fill="#E2F1EF" stroke="#10292D" stroke-width="2.4"/>
+  <!-- Wrench Badge -->
+  <circle cx="222" cy="112" r="26" fill="#FFEA1F" stroke="#10292D" stroke-width="2.8"/>
+  <path d="M231.5 101.5C228.5 98.5 223.8 98.3 220.6 101C218.2 103 217.5 106.3 218.7 109.1L209.8 118C208.6 119.2 208.6 121.2 209.8 122.4C211 123.6 213 123.6 214.2 122.4L223.1 113.5C225.9 114.7 229.2 114 231.2 111.6C233.9 108.4 233.7 103.7 230.7 100.7L227.2 104.2L224.2 101.2L227.7 97.7" fill="#FFFFFF" stroke="#10292D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Sparkles -->
+  <path d="M74 52L77 59L84 62L77 65L74 72L71 65L64 62L71 59Z" fill="#FFEA1F" stroke="#10292D" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

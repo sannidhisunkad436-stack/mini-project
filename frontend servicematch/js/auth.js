@@ -1,6 +1,6 @@
 /* ============================================================
-   ServiceMatch – Authentication State Manager
-   File: js/auth.js
+  ServiceMatch – Authentication State Manager
+  File: js/auth.js
    ============================================================ */
 
 'use strict';

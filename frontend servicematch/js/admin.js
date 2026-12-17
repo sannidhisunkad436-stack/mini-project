@@ -70,8 +70,20 @@
         p.verificationStatus === "verified" ? "Verified" :
         p.verificationStatus === "rejected" ? "Rejected" :
         "Pending";
-      tr.appendChild(createEl("td", { text: verificationLabel }));
-      tr.appendChild(createEl("td", { text: p.isActive ? "Yes" : "No" }));
+      const verBadgeClass =
+        p.verificationStatus === "verified" ? "badge badge-verified" :
+        p.verificationStatus === "rejected" ? "badge badge-suspended" :
+        "badge badge-pending";
+      const verTd = createEl("td");
+      verTd.appendChild(createEl("span", { classes: verBadgeClass, text: verificationLabel }));
+      tr.appendChild(verTd);
+
+      const activeTd = createEl("td");
+      activeTd.appendChild(createEl("span", {
+        classes: p.isActive ? "badge badge-active" : "badge badge-suspended",
+        text: p.isActive ? "Active" : "Suspended"
+      }));
+      tr.appendChild(activeTd);
 
       const actionTd = createEl("td");
 
@@ -96,7 +108,7 @@
       }
 
       const btn = createEl("button", {
-        classes: "btn",
+        classes: p.isActive ? "btn btn-outline btn-sm" : "btn btn-secondary btn-sm",
         text: p.isActive ? "Suspend" : "Reactivate",
         attrs: { "data-provider-id": p.id, "data-action": p.isActive ? "suspend" : "reactivate" }
       });
@@ -149,7 +161,10 @@
       tr.appendChild(createEl("td", { text: r.service }));
       tr.appendChild(createEl("td", { text: r.preferredDate || "Not specified" }));
       tr.appendChild(createEl("td", { text: r.preferredTime || "Not specified" }));
-      tr.appendChild(createEl("td", { text: r.status }));
+      const statusTd = createEl("td");
+      const statusCls = "status-badge status-" + String(r.status || "pending").toLowerCase();
+      statusTd.appendChild(createEl("span", { classes: statusCls, text: r.status || "pending" }));
+      tr.appendChild(statusTd);
       tbody.appendChild(tr);
     });
   }
@@ -170,12 +185,12 @@
 
       const actionsTd = createEl("td");
       const dismissBtn = createEl("button", {
-        classes: "btn",
+        classes: "btn btn-secondary btn-sm",
         text: "Dismiss",
         attrs: { "data-report-id": r.id, "data-action": "dismiss" }
       });
       const removeBtn = createEl("button", {
-        classes: "btn",
+        classes: "btn btn-danger btn-sm",
         text: "Remove Content",
         attrs: { "data-report-id": r.id, "data-action": "removeContent" }
       });
@@ -338,7 +353,71 @@
   }
 
   let categoryFormBound = false;
+  let adminNavBound = false;
+
+  function switchAdminView(viewName) {
+    const valid = ["overview", "providers", "categories", "requests", "reports", "logs"];
+    const target = valid.includes(viewName) ? viewName : "overview";
+    const titles = {
+      overview: "Overview",
+      providers: "Providers",
+      categories: "Categories",
+      requests: "Service Requests",
+      reports: "Reports",
+      logs: "Activity Logs"
+    };
+
+    document.querySelectorAll("[data-admin-panel]").forEach(panel => {
+      panel.classList.toggle("active", panel.getAttribute("data-admin-panel") === target);
+    });
+    document.querySelectorAll(".admin-nav-link[data-admin-view]").forEach(link => {
+      link.classList.toggle("active", link.getAttribute("data-admin-view") === target);
+    });
+    document.querySelectorAll(".admin-rail-btn[data-admin-view]").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-admin-view") === target);
+    });
+
+    const crumb = document.getElementById("admin-breadcrumb-title");
+    if (crumb) crumb.textContent = titles[target] || "Overview";
+  }
+
+  function applyTableFilter(inputId, tableId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll(`#${tableId} tbody tr`).forEach(row => {
+      row.style.display = !q || row.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  }
+
+  function bindTableSearch(inputId, tableId) {
+    const input = document.getElementById(inputId);
+    if (!input || input.dataset.bound) return;
+    input.addEventListener("input", () => applyTableFilter(inputId, tableId));
+    input.dataset.bound = "1";
+  }
+
+  function setupAdminUiNavigation() {
+    if (adminNavBound) return;
+    document.querySelectorAll("[data-admin-view]").forEach(el => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        switchAdminView(el.getAttribute("data-admin-view"));
+      });
+    });
+    document.querySelectorAll("[data-admin-jump]").forEach(el => {
+      el.addEventListener("click", () => {
+        switchAdminView(el.getAttribute("data-admin-jump"));
+      });
+    });
+    bindTableSearch("admin-providers-search", "providers-table");
+    bindTableSearch("admin-categories-search", "categories-table");
+    bindTableSearch("admin-requests-search", "requests-table");
+    adminNavBound = true;
+  }
+
   function setupCategoryListeners() {
+    setupAdminUiNavigation();
     if (categoryFormBound) return;
     const form = document.getElementById("form-category");
     const cancelBtn = document.getElementById("cat-cancel-btn");
@@ -377,6 +456,9 @@
       renderRequests(requests);
       renderReports(reports);
       renderLogs(logs);
+      applyTableFilter("admin-providers-search", "providers-table");
+      applyTableFilter("admin-categories-search", "categories-table");
+      applyTableFilter("admin-requests-search", "requests-table");
 
     } catch (e) {
       console.error("Failed to initialise admin dashboard:", e);

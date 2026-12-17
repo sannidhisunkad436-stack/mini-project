@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bgHealth" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DCF1FA"/>
+      <stop offset="100%" stop-color="#E2F1EF"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#bgHealth)"/>
+  <circle cx="264" cy="40" r="36" fill="#FFFFFF" fill-opacity="0.55"/>
+  <circle cx="56" cy="144" r="34" fill="#FFEA1F" fill-opacity="0.32"/>
+  <ellipse cx="160" cy="146" rx="84" ry="10" fill="#10292D" fill-opacity="0.1"/>
+  <!-- Heart Shield -->
+  <path d="M160 132C160 132 106 102 106 68C106 51.5 119 40 134 40C144.8 40 154.2 46 160 54.5C165.8 46 175.2 40 186 40C201 40 214 51.5 214 68C214 102 160 132 160 132Z" fill="#FFFFFF" stroke="#10292D" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Pulse Line -->
+  <path d="M120 80H138L146 62L158 98L168 74L176 80H200" stroke="#10292D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Wellness Sun Badge -->
+  <circle cx="216" cy="112" r="22" fill="#FFEA1F" stroke="#10292D" stroke-width="2.6"/>
+  <path d="M216 102V122M206 112H226" stroke="#10292D" stroke-width="3" stroke-linecap="round"/>
+</svg>

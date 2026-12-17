@@ -50,25 +50,22 @@ const allPanels = [
 ];
 
 /* ----------------------------------------------------------
-   LOCALSTORAGE — SEARCH FIELD PERSISTENCE (UI preference)
+   SEARCH FORM RESET (clear inputs & any legacy saved state)
    ---------------------------------------------------------- */
-function saveSearchState() {
-  localStorage.setItem('sm_keyword',  keywordInput.value);
-  localStorage.setItem('sm_category', categorySelect.value);
-  localStorage.setItem('sm_location', locationInput.value);
-  localStorage.setItem('sm_budget',   budgetInput.value);
-  localStorage.setItem('sm_date',     dateInput.value);
-  localStorage.setItem('sm_time',     timeSelect.value);
+function clearSavedSearchState() {
+  ['sm_keyword', 'sm_category', 'sm_location', 'sm_budget', 'sm_date', 'sm_time']
+    .forEach(function(key) { localStorage.removeItem(key); });
 }
 
-function loadSearchState() {
-  keywordInput.value     = localStorage.getItem('sm_keyword')   || '';
-  categorySelect.value   = localStorage.getItem('sm_category')  || '';
-  locationInput.value    = localStorage.getItem('sm_location')  || '';
-  budgetInput.value      = localStorage.getItem('sm_budget')    || '';
-  dateInput.value        = localStorage.getItem('sm_date')      || '';
-  timeSelect.value       = localStorage.getItem('sm_time')      || '';
+function resetSearchForm() {
+  keywordInput.value   = '';
+  categorySelect.value = '';
+  locationInput.value  = '';
+  budgetInput.value    = '';
+  dateInput.value      = '';
+  timeSelect.value     = '';
   updateCategoryDisplay();
+  clearSavedSearchState();
 }
 
 function updateCategoryDisplay() {
@@ -161,6 +158,48 @@ function formatProviderCategories(provider) {
     : (provider.category || '');
 }
 
+const FEMALE_FIRST_NAMES = new Set([
+  'ananya', 'sneha', 'meera', 'kavita', 'lakshmi', 'nandini', 'shruti',
+  'sumitra', 'riya', 'pallavi', 'tanvi', 'ashwini', 'shreya', 'fathima',
+  'meenakshi', 'anjali', 'sana', 'divya', 'pooja', 'keerthi', 'lata',
+  'kaveri', 'nisha', 'madhuri', 'savita', 'rekha', 'clara', 'snehalata',
+  'shobha', 'shilpa', 'anitha', 'vidushi', 'kavya', 'aishwarya', 'rashmi',
+  'anusha', 'neha', 'priya', 'aditi', 'snehal'
+]);
+
+function isFemaleProviderName(fullName) {
+  const parts = String(fullName || '').trim().toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/);
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i] && parts[i] !== 'dr' && parts[i] !== 'prof' && parts[i] !== 'adv' && parts[i] !== 'ca' && parts[i] !== 'chef') {
+      return FEMALE_FIRST_NAMES.has(parts[i]);
+    }
+  }
+  return false;
+}
+
+function resolveProviderVisual(provider) {
+  const catLabel = formatProviderCategories(provider);
+  const catVis = resolveCategoryVisual(catLabel);
+  const isFemale = isFemaleProviderName(provider && provider.name);
+  const text = (' ' + catLabel + ' ' + (provider && provider.description || '') + ' ').toLowerCase();
+
+  if (isFemale) {
+    if (text.includes('clean') || text.includes('housekeeping') || text.includes('sanitiz')) {
+      return { image: 'images/hero-pro-3.jpg', isSvg: false, icon: catVis.icon };
+    }
+    return { image: catVis.image, isSvg: true, icon: catVis.icon };
+  }
+
+  if (text.includes('paint') || text.includes('waterproof')) return { image: 'images/hero-pro-4.jpg', isSvg: false, icon: catVis.icon };
+  if (text.includes('borewell') || text.includes('motor') || text.includes('pump')) return { image: 'images/hero-pro-7.jpg', isSvg: false, icon: catVis.icon };
+  if (text.includes('plumb') || text.includes('pipe') || text.includes('sanitary')) return { image: 'images/hero-pro-8.jpg', isSvg: false, icon: catVis.icon };
+  if (text.includes('carpent') || text.includes('wood') || text.includes('lock') || text.includes('hinge')) return { image: 'images/hero-pro-2.jpg', isSvg: false, icon: catVis.icon };
+  if (text.includes('electric') || text.includes('wiring') || text.includes('inverter')) return { image: 'images/hero-pro-5.jpg', isSvg: false, icon: catVis.icon };
+  if (text.includes('kitchen') || text.includes('chimney') || text.includes('balcony') || text.includes('glass') || text.includes('sofa')) return { image: 'images/hero-pro-6.jpg', isSvg: false, icon: catVis.icon };
+  if (text.includes('clean') || text.includes('housekeeping') || text.includes('tank')) return { image: 'images/hero-pro-1.jpg', isSvg: false, icon: catVis.icon };
+  return { image: catVis.image, isSvg: true, icon: catVis.icon };
+}
+
 function buildProviderCard(provider) {
   const rating = Number(provider.rating) || 0;
   const totalReviews = Number(provider.totalReviews) || 0;
@@ -174,22 +213,30 @@ function buildProviderCard(provider) {
     : 'New Provider';
 
   const categoriesLabel = formatProviderCategories(provider);
+  const visual = resolveProviderVisual(provider);
   const canCustomerAct = isLoggedIn() && getSessionRole() === 'customer';
 
   return `
     <div class="provider-card" id="pcard-${Number(provider.id)}">
-      <div class="provider-card-header">
-        <div>
+      <div class="provider-card-visual ${visual.isSvg ? 'provider-card-visual--svg' : ''}">
+        <img class="provider-card-visual-img" src="${escapeHtml(visual.image)}" alt="${escapeHtml(provider.name)}" />
+        <div class="provider-card-visual-scrim" aria-hidden="true"></div>
+        <div class="provider-card-visual-top">
+          <span class="category-tag">${escapeHtml(categoriesLabel)}</span>
+          <div class="provider-card-visual-rating">${rating > 0 ? rating.toFixed(1) : 'New'}<span>★</span></div>
+        </div>
+        <div class="provider-card-visual-bottom">
           <h3 class="provider-name">${escapeHtml(provider.name)}</h3>
           <p class="provider-business">${escapeHtml(provider.businessName)}</p>
+          <div class="spotlight-pills">
+            <span class="spotlight-pill">📍 ${escapeHtml(provider.location || 'Local')}</span>
+            <span class="spotlight-pill">💰 From ₹${Number(provider.startingPrice) || 0}</span>
+          </div>
         </div>
-        <span class="category-tag">${escapeHtml(categoriesLabel)}</span>
       </div>
 
       <div class="provider-card-body">
-        <p><span class="info-label">📍 Location:</span> ${escapeHtml(provider.location || 'Not specified')}</p>
         <p><span class="info-label">🕐 Experience:</span> ${escapeHtml(provider.experienceLabel || '0 Years')}</p>
-        <p><span class="info-label">💰 Starting Price:</span> ₹${Number(provider.startingPrice) || 0}</p>
         <p><span class="info-label">⭐ Rating:</span>
           <span class="stars" title="${escapeHtml(reviewText)}">${stars}</span>
           <span class="review-count">${escapeHtml(reviewText)}</span>
@@ -236,6 +283,7 @@ async function runSearch() {
     const results = await searchProviders(filters);
     lastSearchResults = Array.isArray(results) ? results : [];
     displayResults(lastSearchResults, filters);
+    resetSearchForm();
   } catch (err) {
     alert('Search failed: ' + err.message);
   } finally {
@@ -540,15 +588,7 @@ async function reportProvider(providerId) {
 /* ----------------------------------------------------------
    EVENT LISTENERS & DELEGATION
    ---------------------------------------------------------- */
-categorySelect.addEventListener('change', function() {
-  updateCategoryDisplay();
-  saveSearchState();
-});
-keywordInput.addEventListener('input',  saveSearchState);
-locationInput.addEventListener('input', saveSearchState);
-budgetInput.addEventListener('input',   saveSearchState);
-dateInput.addEventListener('change',    saveSearchState);
-timeSelect.addEventListener('change',   saveSearchState);
+categorySelect.addEventListener('change', updateCategoryDisplay);
 searchBtn.addEventListener('click', runSearch);
 
 // Delegated actions inside results container
@@ -634,20 +674,404 @@ document.getElementById('form-admin-login').addEventListener('submit',
 /* ----------------------------------------------------------
    APP INITIALISATION
    ---------------------------------------------------------- */
+const CATEGORY_VISUAL_RULES = [
+  { keywords: ['auto', ' car ', ' bike ', 'vehicle', 'mechanic', 'garage', 'car wash'], icon: '🚗', image: 'images/cat-auto.svg' },
+  { keywords: ['beauty', 'salon', 'spa', 'makeup', 'hair', 'grooming', 'skin'], icon: '💄', image: 'images/cat-beauty.svg' },
+  { keywords: ['health', 'wellness', 'fitness', 'yoga', 'gym', 'physio', 'therapy', 'nutrition'], icon: '🩺', image: 'images/cat-health.svg' },
+  { keywords: ['clean', 'housekeeping', 'maid', 'laundry', 'pest', 'sanitiz'], icon: '🧹', image: 'images/cat-cleaning.svg' },
+  { keywords: ['food', 'catering', 'chef', 'tiffin', 'bakery', 'cake', 'cook'], icon: '🍽️', image: 'images/cat-food.svg' },
+  { keywords: ['legal', 'tax', 'finance', 'accounting', 'lawyer', 'audit', 'notary'], icon: '⚖️', image: 'images/cat-legal.svg' },
+  { keywords: ['mover', 'packer', 'shift', 'delivery', 'transport', 'logistics'], icon: '🚚', image: 'images/cat-movers.svg' },
+  { keywords: [' pet ', ' dog ', ' cat ', ' vet ', ' animal '], icon: '🐾', image: 'images/cat-pet.svg' },
+  { keywords: ['appliance', ' ac ', 'refrigerator', 'fridge', 'washing', 'purifier', 'microwave', 'geyser'], icon: '🔧', image: 'images/cat-appliance.svg' },
+  { keywords: ['music', 'guitar', 'vocal', 'dance', 'sing', 'instrument', 'piano', 'painting'], icon: '🎵', image: 'images/cat-music.svg' },
+  { keywords: ['home', 'plumb', 'electric', 'repair', 'maintenance'], icon: '🏠', image: 'images/cat-home.svg' },
+  { keywords: ['education', 'tutor', 'teach', 'coach', 'study', 'learn'], icon: '📚', image: 'images/cat-education.svg' },
+  { keywords: ['creative', 'photo', 'design', ' art ', 'video', 'media'], icon: '🎨', image: 'images/cat-creative.svg' },
+  { keywords: ['tech', 'software', 'laptop', 'computer', ' it ', 'network'], icon: '💻', image: 'images/cat-technical.svg' },
+  { keywords: ['event', 'wedding', 'party', 'decor', 'celebration'], icon: '🎉', image: 'images/cat-event.svg' }
+];
+
+let showcaseCategories = [];
+let activeCategoryIndex = 0;
+let categoryAutoTimer = null;
+const CATEGORY_AUTO_INTERVAL_MS = 2100;
+
+let homeSpotlightItems = [];
+let activeHomeIndex = 0;
+let homeAutoTimer = null;
+const HOME_AUTO_INTERVAL_MS = 2200;
+
+function stopCategoryAutoLoop() {
+  if (categoryAutoTimer) {
+    clearInterval(categoryAutoTimer);
+    categoryAutoTimer = null;
+  }
+}
+
+function startCategoryAutoLoop() {
+  stopCategoryAutoLoop();
+  if (showcaseCategories.length <= 1) return;
+  categoryAutoTimer = setInterval(function() {
+    if (document.hidden) return;
+    const catSection = document.getElementById('categories');
+    if (!catSection || !catSection.classList.contains('active')) return;
+    renderCategoryShowcase(activeCategoryIndex + 1);
+  }, CATEGORY_AUTO_INTERVAL_MS);
+}
+
+function resetCategoryAutoLoop() {
+  startCategoryAutoLoop();
+}
+
+function stopHomeAutoLoop() {
+  if (homeAutoTimer) {
+    clearInterval(homeAutoTimer);
+    homeAutoTimer = null;
+  }
+}
+
+function startHomeAutoLoop() {
+  stopHomeAutoLoop();
+  if (homeSpotlightItems.length <= 1) return;
+  homeAutoTimer = setInterval(function() {
+    if (document.hidden) return;
+    const homeSection = document.getElementById('home');
+    if (!homeSection || !homeSection.classList.contains('active')) return;
+    renderHomeSpotlight(activeHomeIndex + 1);
+  }, HOME_AUTO_INTERVAL_MS);
+}
+
+function resetHomeAutoLoop() {
+  startHomeAutoLoop();
+}
+
+function resolveCategoryVisual(categoryName) {
+  const normalized = ' ' + String(categoryName || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  for (let i = 0; i < CATEGORY_VISUAL_RULES.length; i++) {
+    const rule = CATEGORY_VISUAL_RULES[i];
+    if (rule.keywords.some(function(kw) { return normalized.includes(kw); })) {
+      return { icon: rule.icon, image: rule.image };
+    }
+  }
+  return { icon: '📁', image: 'images/cat-default.svg' };
+}
+
+function getSignedSlotOffset(idx, activeIdx, total) {
+  let diff = ((idx - activeIdx) % total + total) % total;
+  if (diff > total / 2) diff -= total;
+  return diff;
+}
+
+function createSpotlightCardEl(cfg) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'spotlight-card' + (cfg.isSvg ? ' spotlight-card--svg' : '');
+  btn.dataset.index = String(cfg.index);
+  btn.setAttribute('aria-label', cfg.ariaLabel || cfg.title);
+  btn.addEventListener('click', cfg.onClick);
+
+  const img = document.createElement('img');
+  img.className = 'spotlight-card-bg';
+  img.src = cfg.image;
+  img.alt = '';
+  btn.appendChild(img);
+
+  const scrim = document.createElement('div');
+  scrim.className = 'spotlight-card-scrim';
+  scrim.setAttribute('aria-hidden', 'true');
+  btn.appendChild(scrim);
+
+  const top = document.createElement('div');
+  top.className = 'spotlight-top';
+  const badge = document.createElement('span');
+  badge.className = 'spotlight-badge';
+  badge.textContent = cfg.badge || '★';
+  const score = document.createElement('span');
+  score.className = 'spotlight-score';
+  score.textContent = cfg.scoreText || '4.9';
+  const star = document.createElement('span');
+  star.className = 'spotlight-score-star';
+  star.textContent = '★';
+  score.appendChild(star);
+  top.appendChild(badge);
+  top.appendChild(score);
+  btn.appendChild(top);
+
+  const bottom = document.createElement('div');
+  bottom.className = 'spotlight-bottom';
+  const title = document.createElement('div');
+  title.className = 'spotlight-title';
+  title.textContent = cfg.title;
+  const pills = document.createElement('div');
+  pills.className = 'spotlight-pills';
+  (cfg.pills || []).forEach(function(label) {
+    const pill = document.createElement('span');
+    pill.className = 'spotlight-pill';
+    pill.textContent = label;
+    pills.appendChild(pill);
+  });
+  bottom.appendChild(title);
+  bottom.appendChild(pills);
+  btn.appendChild(bottom);
+
+  return btn;
+}
+
+function applySpotlightSlots(trackEl, activeIdx, total) {
+  if (!trackEl || total === 0) return;
+  const items = trackEl.querySelectorAll('.spotlight-card');
+  const wrappedItems = [];
+
+  items.forEach(function(item) {
+    const idx = Number(item.dataset.index);
+    const prevDiff = item.dataset.diff !== undefined ? Number(item.dataset.diff) : null;
+    const diff = getSignedSlotOffset(idx, activeIdx, total);
+    const slot = Math.abs(diff) <= 3
+      ? String(diff)
+      : (diff < 0 ? 'hidden-left' : 'hidden-right');
+
+    const jumpsAcross = prevDiff === null || Math.abs(diff - prevDiff) > 2;
+    if (jumpsAcross) {
+      item.classList.add('no-transition');
+      wrappedItems.push(item);
+    }
+
+    item.dataset.diff = String(diff);
+    item.dataset.slot = slot;
+    item.setAttribute('aria-current', diff === 0 ? 'true' : 'false');
+  });
+
+  if (wrappedItems.length) {
+    void trackEl.offsetWidth;
+    requestAnimationFrame(function() {
+      wrappedItems.forEach(function(item) {
+        item.classList.remove('no-transition');
+      });
+    });
+  }
+}
+
+function buildHomeSpotlight(providers) {
+  const track = document.getElementById('home-spotlight-track');
+  if (!track) return;
+
+  const fallbackPros = [
+    { name: 'Ramesh Kulkarni', category: 'Home Services', location: 'Hubballi', startingPrice: 400, rating: 4.8, description: 'Licensed electrician and plumbing specialist.' },
+    { name: 'Suresh Gowda', category: 'Cleaning & Housekeeping', location: 'Hubballi', startingPrice: 450, rating: 4.7, description: 'Eco-friendly deep cleaning and tank care.' },
+    { name: 'Lata Pawar', category: 'Cleaning & Housekeeping', location: 'Belagavi', startingPrice: 400, rating: 4.7, description: 'Kitchen and apartment deep sanitization.' },
+    { name: 'Prakash Nayak', category: 'Home Services', location: 'Belagavi', startingPrice: 400, rating: 4.8, description: 'Inverter wiring and electrical maintenance.' },
+    { name: 'Mahesh Kulkarni', category: 'Home Services', location: 'Mysuru', startingPrice: 600, rating: 4.7, description: 'Interior wall painting and waterproofing.' },
+    { name: 'Harish Acharya', category: 'Home Services', location: 'Mangaluru', startingPrice: 500, rating: 4.6, description: 'Custom carpentry and hinge restoration.' },
+    { name: 'Raju Nayak', category: 'Cleaning & Housekeeping', location: 'Bengaluru', startingPrice: 550, rating: 4.8, description: 'Kitchen and chimney degreasing specialist.' },
+    { name: 'Ganesh Patil', category: 'Home Services', location: 'Davangere', startingPrice: 550, rating: 4.8, description: 'Sump pump and motor servicing.' }
+  ];
+
+  let sourceList = fallbackPros;
+  if (Array.isArray(providers) && providers.length > 0) {
+    const photoMatched = [];
+    const seenImgs = new Set();
+    providers.forEach(function(p) {
+      const vis = resolveProviderVisual(p);
+      if (!vis.isSvg && !seenImgs.has(vis.image) && photoMatched.length < 8) {
+        seenImgs.add(vis.image);
+        photoMatched.push(p);
+      }
+    });
+    sourceList = photoMatched.length >= 5 ? photoMatched : fallbackPros;
+  }
+
+  homeSpotlightItems = sourceList;
+  track.innerHTML = '';
+
+  homeSpotlightItems.forEach(function(prov, idx) {
+    const catName = (Array.isArray(prov.categories) && prov.categories[0]) || prov.category || 'Home Services';
+    const vis = resolveProviderVisual(prov);
+    const card = createSpotlightCardEl({
+      index: idx,
+      image: vis.image,
+      isSvg: vis.isSvg,
+      badge: vis.icon,
+      scoreText: (Number(prov.rating) || 4.8).toFixed(1),
+      title: prov.name,
+      pills: [prov.location || 'Hubballi', 'From ₹' + (Number(prov.startingPrice) || 450)],
+      ariaLabel: prov.name + ' - ' + catName,
+      onClick: function() {
+        if (idx === activeHomeIndex) {
+          if (categorySelect && catName) categorySelect.value = catName;
+          updateCategoryDisplay();
+          showPageView('search');
+        } else {
+          renderHomeSpotlight(idx);
+          resetHomeAutoLoop();
+        }
+      }
+    });
+    track.appendChild(card);
+  });
+
+  renderHomeSpotlight(0);
+  startHomeAutoLoop();
+}
+
+function renderHomeSpotlight(index) {
+  if (!homeSpotlightItems.length) return;
+  const total = homeSpotlightItems.length;
+  activeHomeIndex = ((index % total) + total) % total;
+  const track = document.getElementById('home-spotlight-track');
+  applySpotlightSlots(track, activeHomeIndex, total);
+}
+
+function buildShowcaseTrack(categoryCounts) {
+  const arc = document.getElementById('cat-orbital-arc');
+  const dotsWrap = document.getElementById('cat-stage-dots');
+  if (arc) {
+    arc.innerHTML = '';
+    showcaseCategories.forEach(function(cat, idx) {
+      const vis = resolveCategoryVisual(cat.name);
+      const count = (categoryCounts && categoryCounts[cat.name]) || 7;
+      const card = createSpotlightCardEl({
+        index: idx,
+        image: vis.image,
+        isSvg: true,
+        badge: vis.icon,
+        scoreText: String(count),
+        title: cat.name,
+        pills: [count + ' Verified Pros', 'Explore ↗'],
+        ariaLabel: 'Show ' + cat.name,
+        onClick: function() {
+          if (idx === activeCategoryIndex) {
+            if (categorySelect && cat.name) categorySelect.value = cat.name;
+            updateCategoryDisplay();
+            showPageView('search');
+          } else {
+            renderCategoryShowcase(idx);
+            resetCategoryAutoLoop();
+          }
+        }
+      });
+      arc.appendChild(card);
+    });
+  }
+
+  if (dotsWrap) {
+    dotsWrap.innerHTML = '';
+    showcaseCategories.forEach(function(cat, idx) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'cat-stage-dot';
+      dot.setAttribute('aria-label', 'Show ' + cat.name);
+      dot.addEventListener('click', function() {
+        renderCategoryShowcase(idx);
+        resetCategoryAutoLoop();
+      });
+      dotsWrap.appendChild(dot);
+    });
+  }
+}
+
+function renderCategoryShowcase(index) {
+  if (!showcaseCategories.length) return;
+  const total = showcaseCategories.length;
+  activeCategoryIndex = ((index % total) + total) % total;
+
+  const current = showcaseCategories[activeCategoryIndex];
+  const curVis = resolveCategoryVisual(current.name);
+
+  const stage = document.getElementById('cat-orbital-stage');
+  const arc = document.getElementById('cat-orbital-arc');
+  const watermark = document.getElementById('cat-stage-watermark');
+  const titleEl = document.getElementById('cat-stage-title');
+  const descEl = document.getElementById('cat-stage-desc');
+  const counterEl = document.getElementById('cat-stage-counter');
+  const exploreBtn = document.getElementById('cat-stage-explore');
+
+  if (stage) {
+    stage.classList.remove('cat-theme-1', 'cat-theme-2', 'cat-theme-3');
+    const themeNum = activeCategoryIndex % 4;
+    if (themeNum > 0) stage.classList.add('cat-theme-' + themeNum);
+  }
+
+  applySpotlightSlots(arc, activeCategoryIndex, total);
+
+  if (watermark) watermark.textContent = current.name.toUpperCase();
+  if (titleEl) titleEl.textContent = curVis.icon + ' ' + current.name;
+  if (descEl) descEl.textContent = current.description || 'Browse verified local professionals in this category.';
+  if (counterEl) counterEl.textContent = (activeCategoryIndex + 1) + ' / ' + total;
+  if (exploreBtn) {
+    exploreBtn.textContent = 'Explore ' + current.name + ' ↗';
+    exploreBtn.dataset.categoryName = current.name;
+  }
+
+  document.querySelectorAll('#cat-stage-dots .cat-stage-dot').forEach(function(dot, idx) {
+    dot.classList.toggle('active', idx === activeCategoryIndex);
+  });
+
+  document.querySelectorAll('#categories .category-card').forEach(function(card, idx) {
+    card.classList.toggle('is-selected', idx === activeCategoryIndex);
+  });
+}
+
+function setupCategoryShowcaseControls() {
+  const prevBtn = document.getElementById('cat-orb-prev');
+  const nextBtn = document.getElementById('cat-orb-next');
+  const exploreBtn = document.getElementById('cat-stage-explore');
+  const controlsWrap = document.querySelector('.cat-stage-controls');
+
+  [exploreBtn, controlsWrap].forEach(function(el) {
+    if (el && !el.dataset.hoverBound) {
+      el.addEventListener('mouseenter', stopCategoryAutoLoop);
+      el.addEventListener('mouseleave', startCategoryAutoLoop);
+      el.dataset.hoverBound = '1';
+    }
+  });
+  if (prevBtn && !prevBtn.dataset.bound) {
+    prevBtn.addEventListener('click', function() {
+      renderCategoryShowcase(activeCategoryIndex - 1);
+      resetCategoryAutoLoop();
+    });
+    prevBtn.dataset.bound = '1';
+  }
+  if (nextBtn && !nextBtn.dataset.bound) {
+    nextBtn.addEventListener('click', function() {
+      renderCategoryShowcase(activeCategoryIndex + 1);
+      resetCategoryAutoLoop();
+    });
+    nextBtn.dataset.bound = '1';
+  }
+  if (exploreBtn && !exploreBtn.dataset.bound) {
+    exploreBtn.addEventListener('click', function() {
+      const catName = exploreBtn.dataset.categoryName || (showcaseCategories[activeCategoryIndex] && showcaseCategories[activeCategoryIndex].name) || '';
+      if (categorySelect && catName) categorySelect.value = catName;
+      updateCategoryDisplay();
+      showPageView('search');
+    });
+    exploreBtn.dataset.bound = '1';
+  }
+}
+
 async function syncActiveCategories() {
+  setupCategoryShowcaseControls();
   if (typeof getActiveCategories !== 'function') return;
   try {
-    const categories = await getActiveCategories();
-    const icons = {
-      'Home Services': '🏠',
-      'Education': '📚',
-      'Creative Services': '🎨',
-      'Technical Services': '💻',
-      'Event Services': '🎉'
-    };
+    const [categories, verifiedPros] = await Promise.all([
+      getActiveCategories(),
+      typeof getVerifiedProviders === 'function' ? getVerifiedProviders().catch(function() { return []; }) : Promise.resolve([])
+    ]);
+    showcaseCategories = Array.isArray(categories) ? categories : [];
+
+    const categoryCounts = {};
+    (Array.isArray(verifiedPros) ? verifiedPros : []).forEach(function(p) {
+      const cats = Array.isArray(p.categories) && p.categories.length > 0 ? p.categories : [p.category];
+      cats.forEach(function(cName) {
+        if (cName) categoryCounts[cName] = (categoryCounts[cName] || 0) + 1;
+      });
+    });
+
+    buildHomeSpotlight(verifiedPros);
 
     if (categorySelect) {
-      const currentVal = localStorage.getItem('sm_category') || categorySelect.value || '';
+      const currentVal = categorySelect.value || '';
       categorySelect.innerHTML = '';
       const defaultOpt = document.createElement('option');
       defaultOpt.value = '';
@@ -669,25 +1093,47 @@ async function syncActiveCategories() {
     const catList = document.querySelector('#categories .category-list');
     if (catList) {
       catList.innerHTML = '';
-      categories.forEach(function(cat) {
+      categories.forEach(function(cat, idx) {
+        const visual = resolveCategoryVisual(cat.name);
+        const count = categoryCounts[cat.name] || 7;
         const card = document.createElement('div');
-        card.className = 'category-card';
+        card.className = 'category-card' + (idx === 0 ? ' is-selected' : '');
         card.addEventListener('click', function() {
+          renderCategoryShowcase(idx);
           if (categorySelect) categorySelect.value = cat.name;
           updateCategoryDisplay();
-          saveSearchState();
-          document.getElementById('search').scrollIntoView({ behavior: 'smooth' });
+          showPageView('search');
         });
 
+        const mediaWrap = document.createElement('div');
+        mediaWrap.className = 'category-card-media';
+        const badge = document.createElement('span');
+        badge.className = 'category-card-corner-badge';
+        badge.textContent = visual.icon;
+        const score = document.createElement('span');
+        score.className = 'category-card-corner-score';
+        score.innerHTML = Number(count) + ' Pros <span>★</span>';
+        const img = document.createElement('img');
+        img.src = visual.image;
+        img.alt = cat.name + ' illustration';
+        mediaWrap.appendChild(badge);
+        mediaWrap.appendChild(score);
+        mediaWrap.appendChild(img);
+
         const h3 = document.createElement('h3');
-        h3.textContent = (icons[cat.name] || '📁') + ' ' + cat.name;
+        h3.textContent = visual.icon + ' ' + cat.name;
         const p = document.createElement('p');
         p.textContent = cat.description || '';
+        card.appendChild(mediaWrap);
         card.appendChild(h3);
         card.appendChild(p);
         catList.appendChild(card);
       });
     }
+
+    buildShowcaseTrack(categoryCounts);
+    renderCategoryShowcase(0);
+    startCategoryAutoLoop();
 
     const regBoxes = document.querySelector('#panel-provider-register .category-checkboxes');
     if (regBoxes) {
@@ -708,10 +1154,83 @@ async function syncActiveCategories() {
   }
 }
 
+function showPageView(viewName, updateHash) {
+  const validViews = ['home', 'categories', 'search'];
+  const targetView = validViews.includes(viewName) ? viewName : 'home';
+
+  document.querySelectorAll('[data-view]').forEach(function(section) {
+    section.classList.toggle('active', section.dataset.view === targetView);
+  });
+
+  document.querySelectorAll('.nav-page-link[data-page]').forEach(function(link) {
+    link.classList.toggle('active', link.dataset.page === targetView);
+  });
+
+  if (updateHash !== false && window.location.hash !== '#' + targetView) {
+    history.pushState(null, '', '#' + targetView);
+  }
+  if (targetView === 'categories') {
+    startCategoryAutoLoop();
+    stopHomeAutoLoop();
+  } else if (targetView === 'home') {
+    startHomeAutoLoop();
+    stopCategoryAutoLoop();
+  } else {
+    stopCategoryAutoLoop();
+    stopHomeAutoLoop();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function syncPageFromHash() {
+  const hash = (window.location.hash || '').replace(/^#/, '');
+  if (hash === 'categories' || hash === 'search' || hash === 'home') {
+    showPageView(hash, false);
+  } else {
+    showPageView('home', false);
+  }
+}
+
+document.addEventListener('click', function(e) {
+  const scrollBtn = e.target.closest('#hero-scroll-cue');
+  if (scrollBtn) {
+    const target = document.getElementById('home-spotlight-band');
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  const pageTrigger = e.target.closest('[data-page]');
+  if (!pageTrigger) return;
+  e.preventDefault();
+  showPageView(pageTrigger.dataset.page);
+});
+
+function setupScrollReveal() {
+  const revealEls = document.querySelectorAll('.reveal-on-scroll');
+  if (!revealEls.length) return;
+  if (typeof IntersectionObserver !== 'function') {
+    revealEls.forEach(function(el) { el.classList.add('is-visible'); });
+    return;
+  }
+  const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.14 });
+  revealEls.forEach(function(el) { observer.observe(el); });
+}
+
+window.addEventListener('hashchange', syncPageFromHash);
+window.showPageView = showPageView;
+
 function initApp() {
-  loadSearchState();
+  resetSearchForm();
   syncActiveCategories();
   updateNavbar();
+  syncPageFromHash();
+  setupScrollReveal();
   resultsSection.classList.add('hidden');
   detailsOverlay.classList.remove('active');
   authOverlay.classList.remove('active');
@@ -719,3 +1238,6 @@ function initApp() {
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
+window.addEventListener('pageshow', function(e) {
+  if (e.persisted) resetSearchForm();
+});

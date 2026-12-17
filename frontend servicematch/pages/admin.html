@@ -4,90 +4,289 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ServiceMatch – Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
 </head>
 <body>
-  <!-- Sidebar navigation (re‑uses dashboard styles) -->
-  <div class="dashboard-wrapper">
-    <nav class="dashboard-sidebar">
-      <h2 class="sidebar-title">Admin Panel</h2>
+
+<div class="app-shell">
+  <!-- SLIM DARK ICON RAIL (Photo 1 Inspired) -->
+  <aside class="app-rail" aria-label="Admin quick navigation">
+    <a href="../index.html" class="rail-brand" title="ServiceMatch Home" aria-label="ServiceMatch Home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </a>
+
+    <a href="../index.html" class="rail-link" title="Marketplace Home" aria-label="Marketplace Home">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </a>
+
+    <button type="button" class="rail-link admin-rail-btn active" data-admin-view="overview" title="Overview" aria-label="Overview">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    </button>
+
+    <button type="button" class="rail-link admin-rail-btn" data-admin-view="providers" title="Providers" aria-label="Providers">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </button>
+
+    <button type="button" class="rail-link admin-rail-btn" data-admin-view="categories" title="Categories" aria-label="Categories">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"/>
+        <line x1="8" y1="12" x2="21" y2="12"/>
+        <line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/>
+        <line x1="3" y1="12" x2="3.01" y2="12"/>
+        <line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+    </button>
+
+    <button type="button" class="rail-link admin-rail-btn" data-admin-view="requests" title="Requests" aria-label="Requests">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+    </button>
+
+    <button type="button" class="rail-link admin-rail-btn" data-admin-view="reports" title="Reports" aria-label="Reports">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+        <line x1="4" y1="22" x2="4" y2="15"/>
+      </svg>
+    </button>
+
+    <div class="rail-spacer"></div>
+  </aside>
+
+  <!-- SECONDARY NAVIGATION SIDEBAR (Photo 1 Menu Drawer) -->
+  <aside class="app-sidebar" aria-label="Admin sections">
+    <div class="sidebar-brand-block">
+      <div class="sidebar-brand-title">ServiceMatch</div>
+      <div class="sidebar-brand-sub">Admin Console</div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-label">Dashboard</div>
       <ul class="sidebar-menu">
-        <li><a href="#overview">Overview</a></li>
-        <li><a href="#providers">Provider Management</a></li>
-        <li><a href="#categories">Manage Categories</a></li>
-        <li><a href="#requests">Requests</a></li>
-        <li><a href="#reports">Reports</a></li>
-        <li><a href="#logs">Activity Logs</a></li>
         <li>
-  <button type="button" class="btn btn-danger"
-        id="admin-logout-btn">
-  🚪 Logout
-</button>
-</li>
+          <a href="#overview" class="admin-nav-link active" data-admin-view="overview">
+            <span>Overview</span>
+          </a>
+        </li>
+        <li>
+          <a href="#providers" class="admin-nav-link" data-admin-view="providers">
+            <span>Providers</span>
+          </a>
+        </li>
+        <li>
+          <a href="#categories" class="admin-nav-link" data-admin-view="categories">
+            <span>Categories</span>
+          </a>
+        </li>
+        <li>
+          <a href="#requests" class="admin-nav-link" data-admin-view="requests">
+            <span>Service Requests</span>
+          </a>
+        </li>
+        <li>
+          <a href="#reports" class="admin-nav-link" data-admin-view="reports">
+            <span>Reports</span>
+          </a>
+        </li>
+        <li>
+          <a href="#logs" class="admin-nav-link" data-admin-view="logs">
+            <span>Activity Logs</span>
+          </a>
+        </li>
       </ul>
-    </nav>
+    </div>
+
+    <div class="sidebar-footer-card">
+      <strong>Admin Access</strong><br />
+      Provider verifications, category toggles, and moderation actions are logged.
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="app-main">
+    <header class="workspace-topbar">
+      <div class="topbar-breadcrumbs">
+        <a href="../index.html" style="text-decoration:none;">Home</a>
+        <span>/</span>
+        <span>Admin</span>
+        <span>/</span>
+        <strong id="admin-breadcrumb-title">Overview</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="role-badge">Admin</span>
+        <a href="../index.html" class="btn btn-outline btn-sm">View Site</a>
+        <button type="button" class="btn btn-sm btn-logout-soft" id="admin-logout-btn">Logout</button>
+      </div>
+    </header>
 
     <main class="dashboard-content">
-  <h1 class="welcome-heading">Welcome, Admin!</h1>
-      <!-- Overview cards -->
-      <section id="overview" class="dashboard-section">
-        <h2 class="section-heading">Overview</h2>
-        <div class="overview-cards grid-gap">
 
-  <div class="card overview-card" id="card-total-providers">
-    <div class="icon"></div>
-    <h3>Total Providers</h3>
-    <p class="count">0</p>
-  </div>
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="overview" class="dashboard-section admin-view active" data-admin-panel="overview">
+        <div class="admin-page-head">
+          <div>
+            <h1>Platform Overview</h1>
+            <p>Monitor verified providers, bookings, and moderation tasks in one place.</p>
+          </div>
+          <div class="admin-head-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-admin-jump="categories">+ Add Category</button>
+            <button type="button" class="btn btn-primary btn-sm" data-admin-jump="providers">Manage Providers</button>
+          </div>
+        </div>
 
-  <div class="card overview-card" id="card-verified-providers">
-    <div class="icon"></div>
-    <h3>Verified Providers</h3>
-    <p class="count">0</p>
-  </div>
+        <!-- Primary KPI Row -->
+        <div class="admin-kpi-row">
+          <div class="admin-kpi-card" id="card-total-providers">
+            <div class="admin-kpi-top">
+              <h3>Total Providers</h3>
+              <span class="admin-kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </span>
+            </div>
+            <div class="admin-kpi-bottom">
+              <p class="count">0</p>
+              <span class="admin-kpi-pill admin-kpi-pill--sky">Registered</span>
+            </div>
+          </div>
 
-  <div class="card overview-card" id="card-pending-providers">
-    <div class="icon"></div>
-    <h3>Pending Verification</h3>
-    <p class="count">0</p>
-  </div>
+          <div class="admin-kpi-card" id="card-verified-providers">
+            <div class="admin-kpi-top">
+              <h3>Verified Providers</h3>
+              <span class="admin-kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            <div class="admin-kpi-bottom">
+              <p class="count">0</p>
+              <span class="admin-kpi-pill">Live in Search</span>
+            </div>
+          </div>
 
-  <div class="card overview-card" id="card-active-providers">
-    <div class="icon"></div>
-    <h3>Active Providers</h3>
-    <p class="count">0</p>
-  </div>
+          <div class="admin-kpi-card" id="card-pending-providers">
+            <div class="admin-kpi-top">
+              <h3>Pending Verification</h3>
+              <span class="admin-kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+            </div>
+            <div class="admin-kpi-bottom">
+              <p class="count">0</p>
+              <span class="admin-kpi-pill admin-kpi-pill--yellow">Needs Review</span>
+            </div>
+          </div>
 
-  <div class="card overview-card" id="card-suspended-providers">
-    <div class="icon"></div>
-    <h3>Suspended Providers</h3>
-    <p class="count">0</p>
-  </div>
+          <div class="admin-kpi-card" id="card-total-requests">
+            <div class="admin-kpi-top">
+              <h3>Total Requests</h3>
+              <span class="admin-kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </span>
+            </div>
+            <div class="admin-kpi-bottom">
+              <p class="count">0</p>
+              <span class="admin-kpi-pill admin-kpi-pill--sky">Bookings</span>
+            </div>
+          </div>
+        </div>
 
-  <div class="card overview-card" id="card-total-requests">
-    <div class="icon"></div>
-    <h3>Total Requests</h3>
-    <p class="count">0</p>
-  </div>
+        <!-- Secondary KPI Row -->
+        <div class="admin-kpi-row">
+          <div class="admin-kpi-card" id="card-active-providers">
+            <div class="admin-kpi-top">
+              <h3>Active Providers</h3>
+            </div>
+            <div class="admin-kpi-bottom">
+              <p class="count">0</p>
+              <span class="admin-kpi-pill">Enabled</span>
+            </div>
+          </div>
 
-  <div class="card overview-card" id="card-total-reviews">
-    <div class="icon"></div>
-    <h3>Total Reviews</h3>
-    <p class="count">0</p>
-  </div>
+          <div class="admin-kpi-card" id="card-suspended-providers">
+            <div class="admin-kpi-top">
+              <h3>Suspended Providers</h3>
+            </div>
+            <div class="admin-kpi-bottom">
+              <p class="count">0</p>
+              <span class="admin-kpi-pill admin-kpi-pill--warn">Restricted</span>
+            </div>
+          </div>
 
-  <div class="card overview-card" id="card-pending-reports">
-    <div class="icon"></div>
-    <h3>Pending Reports</h3>
-    <p class="count">0</p>
-  </div>
+          <div class="admin-kpi-card" id="card-total-reviews">
+            <div class="admin-kpi-top">
+              <h3>Total Reviews</h3>
+            </div>
+            <div class="admin-kpi-bottom">
+              <p class="count">0</p>
+              <span class="admin-kpi-pill">Customer Feedback</span>
+            </div>
+          </div>
 
-</div>
+          <div class="admin-kpi-card" id="card-pending-reports">
+            <div class="admin-kpi-top">
+              <h3>Pending Reports</h3>
+            </div>
+            <div class="admin-kpi-bottom">
+              <p class="count">0</p>
+              <span class="admin-kpi-pill admin-kpi-pill--yellow">Moderation</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-quick-panel">
+          <div>
+            <h3>Quick Shortcuts</h3>
+            <p>Jump straight to provider approvals, service categories, or flagged reports.</p>
+          </div>
+          <div class="admin-head-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-admin-jump="providers">Review Providers</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-admin-jump="reports">Check Reports</button>
+            <button type="button" class="btn btn-outline btn-sm" data-admin-jump="logs">View Logs</button>
+          </div>
+        </div>
       </section>
 
-      <!-- Provider Management -->
-      <section id="providers" class="dashboard-section">
-        <h2 class="section-heading">Provider Management</h2>
+      <!-- VIEW 2: PROVIDER MANAGEMENT -->
+      <section id="providers" class="dashboard-section admin-view" data-admin-panel="providers">
+        <div class="admin-page-head">
+          <div>
+            <h1>Providers</h1>
+            <p>Verify, reject, suspend, or reactivate service providers across categories.</p>
+          </div>
+        </div>
+
+        <div class="admin-toolbar">
+          <div class="admin-search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="admin-providers-search" class="admin-search-input"
+                  placeholder="Search providers by name, category, or city…" />
+          </div>
+        </div>
+
         <div class="table-responsive">
           <table class="table" id="providers-table">
             <thead>
@@ -106,9 +305,15 @@
         </div>
       </section>
 
-      <!-- Manage Categories -->
-      <section id="categories" class="dashboard-section">
-        <h2 class="section-heading">Manage Categories</h2>
+      <!-- VIEW 3: MANAGE CATEGORIES -->
+      <section id="categories" class="dashboard-section admin-view" data-admin-panel="categories">
+        <div class="admin-page-head">
+          <div>
+            <h1>Manage Categories</h1>
+            <p>Add, edit, or toggle active service categories displayed on the marketplace.</p>
+          </div>
+        </div>
+
         <div class="card category-form-card">
           <form id="form-category" class="category-form">
             <input type="hidden" id="cat-edit-id" value="" />
@@ -126,6 +331,17 @@
             </div>
           </form>
         </div>
+
+        <div class="admin-toolbar">
+          <div class="admin-search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="admin-categories-search" class="admin-search-input"
+                  placeholder="Search categories…" />
+          </div>
+        </div>
+
         <div class="table-responsive">
           <table class="table" id="categories-table">
             <thead>
@@ -142,9 +358,25 @@
         </div>
       </section>
 
-      <!-- Requests -->
-      <section id="requests" class="dashboard-section">
-        <h2 class="section-heading">Service Requests</h2>
+      <!-- VIEW 4: SERVICE REQUESTS -->
+      <section id="requests" class="dashboard-section admin-view" data-admin-panel="requests">
+        <div class="admin-page-head">
+          <div>
+            <h1>Service Requests</h1>
+            <p>Read-only overview of customer-to-provider bookings and current statuses.</p>
+          </div>
+        </div>
+
+        <div class="admin-toolbar">
+          <div class="admin-search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="admin-requests-search" class="admin-search-input"
+                  placeholder="Search by customer, provider, service, or status…" />
+          </div>
+        </div>
+
         <div class="table-responsive">
           <table class="table" id="requests-table">
             <thead>
@@ -163,9 +395,15 @@
         </div>
       </section>
 
-      <!-- Reports -->
-      <section id="reports" class="dashboard-section">
-        <h2 class="section-heading">Reports</h2>
+      <!-- VIEW 5: REPORTS -->
+      <section id="reports" class="dashboard-section admin-view" data-admin-panel="reports">
+        <div class="admin-page-head">
+          <div>
+            <h1>Reports &amp; Moderation</h1>
+            <p>Review flagged providers and customer reviews.</p>
+          </div>
+        </div>
+
         <div class="table-responsive">
           <table class="table" id="reports-table">
             <thead>
@@ -183,9 +421,15 @@
         </div>
       </section>
 
-      <!-- Activity Logs -->
-      <section id="logs" class="dashboard-section">
-        <h2 class="section-heading">Activity Logs</h2>
+      <!-- VIEW 6: ACTIVITY LOGS -->
+      <section id="logs" class="dashboard-section admin-view" data-admin-panel="logs">
+        <div class="admin-page-head">
+          <div>
+            <h1>Activity Logs</h1>
+            <p>Recent administrative actions and platform audit trail.</p>
+          </div>
+        </div>
+
         <div class="table-responsive">
           <table class="table" id="logs-table">
             <thead>
@@ -199,8 +443,10 @@
           </table>
         </div>
       </section>
-</main>
-  </div>
+
+    </main>
+  </div><!-- end .app-main -->
+</div><!-- end .app-shell -->
 
 <script src="../js/auth.js" defer></script>
 <script src="../js/api.js" defer></script>

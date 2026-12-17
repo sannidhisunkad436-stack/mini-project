@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <!-- ===========================================================
-       ServiceMatch – index.html
-       Engine 3: Interface & Access (Shrusti N Koudi)
-       Technology: Plain HTML5, CSS3, Vanilla JavaScript
-       No React, No Vite, No jQuery, No Tailwind, No Bootstrap
+      ServiceMatch – index.html
+      Engine 3: Interface & Access (Shrusti N Koudi)
+      Technology: Plain HTML5, CSS3, Vanilla JavaScript
+      No React, No Vite, No jQuery, No Tailwind, No Bootstrap
   =========================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,226 +13,445 @@
   <meta name="description"
         content="ServiceMatch: Search, compare and book trusted local service providers across categories." />
 
-  <!-- Google Font -->
+  <!-- Google Fonts (Inter + Playfair Display for editorial headings) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
         rel="stylesheet" />
 
   <!-- Main stylesheet -->
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
 </head>
 
 <body>
 
 <!-- =============================================================
-     NAVIGATION BAR
-     Navbar shows Login button when no one is logged in.
-     Shows name + Dashboard + Logout when logged in.
-     State is managed by updateNavbar() in script.js.
+    NAVIGATION BAR (Minimalist Editorial Storefront Style)
+    State is managed by updateNavbar() in script.js.
 ============================================================= -->
 <nav class="navbar" role="navigation" aria-label="Main navigation">
-  <a href="index.html" class="logo" aria-label="ServiceMatch home">ServiceMatch</a>
+  <div class="nav-left">
+    <a href="#home" class="nav-page-link active" data-page="home">Home</a>
+    <a href="#categories" class="nav-page-link" data-page="categories">Categories</a>
+  </div>
+
+  <a href="#home" class="logo" data-page="home" aria-label="ServiceMatch home">
+    <span class="logo-mark" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </span>
+    <span>ServiceMatch</span>
+  </a>
 
   <div class="nav-links">
-    <a href="#home">Home</a>
-    <a href="#categories">Categories</a>
-    <a href="#about">About</a>
+    <a href="#search" class="nav-page-link" data-page="search">Find Services</a>
 
     <!-- Shown when NOT logged in -->
-    <button id="nav-login-btn" class="btn btn-primary btn-sm">Login</button>
+    <button id="nav-login-btn" class="btn btn-primary btn-sm" type="button">Login</button>
 
     <!-- Shown when logged in (hidden by default, shown by JS) -->
     <span id="nav-user-name" class="nav-user-name hidden"></span>
     <a id="nav-dashboard-btn" href="#" class="btn btn-secondary btn-sm hidden">Dashboard</a>
-    <button id="nav-logout-btn" class="btn btn-sm hidden"
-            style="background:#fee2e2;color:#991b1b;">Logout</button>
+    <button id="nav-logout-btn" class="btn btn-sm btn-logout-soft hidden" type="button">Logout</button>
   </div>
 </nav>
 
 
 <!-- =============================================================
-     HERO SECTION  (FR: home page)
+    PAGE 1: HOME (VERA-INSPIRED RADIAL + CURVED STORYTELLING)
 ============================================================= -->
-<section class="hero" id="home">
-  <h1>Find the Right Service Provider</h1>
-  <p>
-    Discover, compare and choose trusted service providers<br />
-    ranked by relevance, ratings, experience and availability.
-  </p>
-  <a href="#search" class="btn btn-primary">Explore Services</a>
-</section>
+<section class="hero page-view active" id="home" data-view="home">
+  <div class="hero-radial-stage">
+    <div class="hero-grid-pattern" aria-hidden="true"></div>
+    <div class="hero-bg-collage" aria-hidden="true">
+      <div class="hero-bg-card hero-bg-card--l1">
+        <img src="images/hero-pro-8.jpg" alt="" />
+      </div>
+      <div class="hero-bg-card hero-bg-card--l2">
+        <img src="images/hero-pro-2.jpg" alt="" />
+      </div>
+      <div class="hero-bg-card hero-bg-card--l3">
+        <img src="images/hero-pro-1.jpg" alt="" />
+      </div>
 
+      <div class="hero-bg-card hero-bg-card--r3">
+        <img src="images/hero-pro-5.jpg" alt="" />
+      </div>
+      <div class="hero-bg-card hero-bg-card--r1">
+        <img src="images/hero-pro-3.jpg" alt="" />
+      </div>
+      <div class="hero-bg-card hero-bg-card--r2">
+        <img src="images/hero-pro-4.jpg" alt="" />
+      </div>
+    </div>
+    <div class="hero-watermark" aria-hidden="true">SERVICEMATCH</div>
 
-<!-- =============================================================
-     SEARCH SECTION
-     FR10: keyword + category + location + budget + date + time
-     FR11: mandatory filters (category, location, budget, availability)
-     All field values saved to localStorage on every change.
-============================================================= -->
-<section class="search-section" id="search">
-  <h2>Search for Services</h2>
+    <div class="hero-intro">
+      <span class="hero-eyebrow">
+        <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+        Verified Local Professionals
+      </span>
+      <h1>Find the Right Service Provider</h1>
+      <p>
+        Discover, compare and book trusted local professionals ranked transparently
+        across six real-world signals.
+      </p>
 
-  <div class="search-form">
-
-    <!-- FR10: Keyword search (new field — was missing before) -->
-    <div class="form-field-full">
-      <label for="keyword">🔍 Service Keyword</label>
-      <input
-        type="text"
-        id="keyword"
-        name="keyword"
-        placeholder="e.g. plumber, tutor, photographer, electrician…"
-      />
+      <div class="hero-actions">
+        <a href="#search" class="btn btn-outline hero-cta-btn" data-page="search">Advanced Filters &nearr;</a>
+        <a href="#categories" class="btn btn-accent hero-cta-btn" data-page="categories">Browse All 15 Categories</a>
+      </div>
     </div>
 
-    <!-- Filter 1: Category (mandatory) -->
-    <div>
-      <label for="category">Service Category *</label>
-      <select id="category" name="category">
-        <option value="">Select Category</option>
-        <option value="Home Services">Home Services</option>
-        <option value="Education">Education</option>
-        <option value="Creative Services">Creative Services</option>
-        <option value="Technical Services">Technical Services</option>
-        <option value="Event Services">Event Services</option>
-      </select>
-    </div>
-
-    <!-- Selected category display -->
-    <div class="selected-category-wrap">
-      <p id="selected-category-display"></p>
-    </div>
-
-    <!-- Filter 2: Location (mandatory) -->
-    <div>
-      <label for="location">Location *</label>
-      <input
-        type="text"
-        id="location"
-        name="location"
-        placeholder="e.g. Hubballi, Dharwad…"
-      />
-    </div>
-
-    <!-- Filter 3: Maximum Budget (mandatory) -->
-    <div>
-      <label for="budget">Maximum Budget (₹) *</label>
-      <input
-        type="number"
-        id="budget"
-        name="budget"
-        placeholder="Enter max budget"
-        min="1"
-      />
-    </div>
-
-    <!-- Filter 4: Required Date -->
-    <div>
-      <label for="requiredDate">Required Date</label>
-      <input type="date" id="requiredDate" name="requiredDate" />
-      <small class="text-muted" style="display:block;margin-top:4px;font-size:12px;">
-        Use the calendar icon to pick a date (display order follows your browser locale; saved as YYYY-MM-DD).
-      </small>
-    </div>
-
-    <!-- Filter 5: Preferred Time -->
-    <div>
-      <label for="preferredTime">Preferred Time</label>
-      <select id="preferredTime" name="preferredTime">
-        <option value="">Any Time</option>
-        <option value="Morning">Morning</option>
-        <option value="Afternoon">Afternoon</option>
-        <option value="Evening">Evening</option>
-      </select>
-    </div>
-
-    <!-- Search button -->
-    <button
-      type="button"
-      id="searchBtn"
-      class="btn btn-primary btn-search-submit"
-    >
-      Search Providers
+    <button type="button" class="hero-scroll-cue" id="hero-scroll-cue" aria-label="Scroll to featured professionals">
+      <span>Featured Professionals</span>
+      <span aria-hidden="true">&darr;</span>
     </button>
+  </div>
 
-    <p class="text-muted search-form-note">
-      * Required fields. Only verified service providers appear in results (FR9).
-    </p>
+  <!-- SCENE 2: FEATURED PROVIDERS SPOTLIGHT (Shown on scroll) -->
+  <div class="home-spotlight-band reveal-on-scroll" id="home-spotlight-band">
+    <div class="section-header-center">
+      <span class="section-kicker">Top Ranked Pros</span>
+      <h2>Featured Service Providers</h2>
+      <p class="section-lead">Verified local specialists ranked across six transparent signals.</p>
+    </div>
 
+    <div class="home-spotlight-wrap" id="home-spotlight-wrap">
+      <div class="spotlight-arena spotlight-arena--home">
+        <div class="spotlight-track" id="home-spotlight-track" aria-label="Featured verified providers"></div>
+      </div>
+
+      <div class="hero-signals-strip" aria-label="Ranking signals">
+        <div class="hero-signal-pill">
+          <span class="hero-signal-dot hero-signal-dot--mint"></span>
+          <span>Service Match <strong>30%</strong></span>
+        </div>
+        <div class="hero-signal-pill">
+          <span class="hero-signal-dot hero-signal-dot--yellow"></span>
+          <span>Verified Ratings <strong>25%</strong></span>
+        </div>
+        <div class="hero-signal-pill">
+          <span class="hero-signal-dot hero-signal-dot--sky"></span>
+          <span>Location &amp; Budget <strong>25%</strong></span>
+        </div>
+        <div class="hero-signal-pill">
+          <span class="hero-signal-dot hero-signal-dot--mint"></span>
+          <span>Experience &amp; Trust <strong>15%</strong></span>
+        </div>
+        <div class="hero-signal-pill">
+          <span class="hero-signal-dot hero-signal-dot--sky"></span>
+          <span>Live Availability <strong>5%</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: CURVED BENEFIT ARC + CIRCULAR SHOWCASE -->
+  <div class="home-benefits-band reveal-on-scroll">
+    <div class="benefits-arc">
+      <div class="benefit-arc-item benefit-arc-item--1">
+        <span class="benefit-circle-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/><path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <div class="benefit-arc-copy">
+          <h3>100% Admin-Verified</h3>
+          <p>Every service provider is vetted and approved before appearing in search results.</p>
+        </div>
+      </div>
+
+      <div class="benefit-arc-item benefit-arc-item--2">
+        <span class="benefit-circle-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </span>
+        <div class="benefit-arc-copy">
+          <h3>Zero Booking Overlap</h3>
+          <p>Built-in slot conflict detection prevents double-booked dates and times.</p>
+        </div>
+      </div>
+
+      <div class="benefit-arc-item benefit-arc-item--3">
+        <span class="benefit-circle-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </span>
+        <div class="benefit-arc-copy">
+          <h3>Transparent Score Math</h3>
+          <p>Open any provider card to inspect the exact weighted score breakdown.</p>
+        </div>
+      </div>
+
+      <div class="benefit-arc-item benefit-arc-item--4">
+        <span class="benefit-circle-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </span>
+        <div class="benefit-arc-copy">
+          <h3>Completed-Only Reviews</h3>
+          <p>Ratings come exclusively from customers after a service is completed.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="circle-showcase-wrap">
+      <div class="circle-showcase-orb">
+        <div class="circle-orb-card">
+          <span class="circle-orb-tag">Ready in Seconds</span>
+          <h4>Compare &amp; Book</h4>
+          <p>Choose your category, city, and budget to see trusted local providers ranked for you.</p>
+          <a href="#search" class="btn btn-primary btn-sm btn-full" data-page="search">Search Providers &nearr;</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 
 <!-- =============================================================
-     SEARCH RESULTS SECTION
-     Hidden until the user searches. Shown by displayResults() in script.js.
-     FR16: each provider card includes a score breakdown.
+    PAGE 2: FIND SERVICES (SEARCH + RESULTS)
+============================================================= -->
+<div class="page-view" id="view-search" data-view="search">
+<section class="search-section" id="search">
+  <div class="search-panel">
+    <div class="section-header-center">
+      <span class="section-kicker">Smart Discovery</span>
+      <h2>Search for Services</h2>
+      <p class="section-lead">Filter by category, city, budget and preferred schedule to see ranked matches.</p>
+    </div>
+
+    <div class="search-form">
+
+      <!-- FR10: Keyword search -->
+      <div class="form-field-full">
+        <label for="keyword">Service Keyword</label>
+        <input
+          type="text"
+          id="keyword"
+          name="keyword"
+          autocomplete="off"
+          placeholder="e.g. plumber, tutor, photographer, electrician…"
+        />
+      </div>
+
+      <!-- Filter 1: Category (mandatory) -->
+      <div>
+        <label for="category">Service Category *</label>
+        <select id="category" name="category" autocomplete="off">
+          <option value="">Select Category</option>
+          <option value="Home Services">Home Services</option>
+          <option value="Education">Education</option>
+          <option value="Creative Services">Creative Services</option>
+          <option value="Technical Services">Technical Services</option>
+          <option value="Event Services">Event Services</option>
+        </select>
+      </div>
+
+      <!-- Selected category display -->
+      <div class="selected-category-wrap">
+        <p id="selected-category-display"></p>
+      </div>
+
+      <!-- Filter 2: Location (mandatory) -->
+      <div>
+        <label for="location">Location *</label>
+        <input
+          type="text"
+          id="location"
+          name="location"
+          autocomplete="off"
+          placeholder="e.g. Hubballi, Dharwad…"
+        />
+      </div>
+
+      <!-- Filter 3: Maximum Budget (mandatory) -->
+      <div>
+        <label for="budget">Maximum Budget (₹) *</label>
+        <input
+          type="number"
+          id="budget"
+          name="budget"
+          autocomplete="off"
+          placeholder="Enter max budget"
+          min="1"
+        />
+      </div>
+
+      <!-- Filter 4: Required Date -->
+      <div>
+        <label for="requiredDate">Required Date</label>
+        <input type="date" id="requiredDate" name="requiredDate" autocomplete="off" />
+        <small class="text-muted" style="display:block;margin-top:4px;font-size:12px;">
+          Use the calendar icon to pick a date (saved as YYYY-MM-DD).
+        </small>
+      </div>
+
+      <!-- Filter 5: Preferred Time -->
+      <div>
+        <label for="preferredTime">Preferred Time</label>
+        <select id="preferredTime" name="preferredTime" autocomplete="off">
+          <option value="">Any Time</option>
+          <option value="Morning">Morning</option>
+          <option value="Afternoon">Afternoon</option>
+          <option value="Evening">Evening</option>
+        </select>
+      </div>
+
+      <!-- Search button -->
+      <button
+        type="button"
+        id="searchBtn"
+        class="btn btn-primary btn-search-submit"
+      >
+        Search Providers
+      </button>
+
+      <p class="text-muted search-form-note">
+        * Required fields. Only verified service providers appear in results (FR9).
+      </p>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- =============================================================
+    SEARCH RESULTS SECTION
+    Hidden until the user searches. Shown by displayResults() in script.js.
 ============================================================= -->
 <section class="results-section hidden" id="results-section">
+  <span class="section-kicker">Ranked Matches</span>
   <h2>Available Service Providers</h2>
   <p id="results-count"></p>
 
   <!-- Provider cards rendered here by buildProviderCard() in script.js -->
   <div class="results-grid" id="results-container"></div>
 
-  <!-- Shown when no providers match (FR10 edge case) -->
+  <!-- Shown when no providers match -->
   <div class="hidden" id="no-results-message">
-    <p style="font-size:16px;">😔 No verified providers found matching your requirements.</p>
-    <p id="no-results-filters" style="font-size:13px;margin-top:8px;color:#555;"></p>
-    <p style="font-size:14px;margin-top:8px;color:#888;">
+    <p style="font-size:16px;font-weight:600;color:var(--sm-ink);">No verified providers found matching your requirements.</p>
+    <p id="no-results-filters" style="font-size:13px;margin-top:8px;"></p>
+    <p style="font-size:14px;margin-top:8px;">
       Try adjusting your keyword, location, budget, or selected date and search again.
     </p>
   </div>
 </section>
+</div><!-- end #view-search -->
 
 
 <!-- =============================================================
-     CATEGORIES BROWSE SECTION
-     Static display of all 5 service categories.
-     Clicking a category fills the search dropdown.
+    PAGE 3: CATEGORIES BROWSE
 ============================================================= -->
-<section class="categories" id="categories">
-  <h2>Explore Our Categories</h2>
+<section class="categories page-view" id="categories" data-view="categories">
+  <div class="section-header-center">
+    <span class="section-kicker">Popular Categories</span>
+    <h2>Explore Our Categories</h2>
+    <p class="section-lead">Cycle through services or pick any category card below to find verified local pros.</p>
+  </div>
 
+  <!-- ORBITAL INTERACTIVE SHOWCASE (Pin 1 + Pin 2 Inspired) -->
+  <div class="cat-orbital-stage" id="cat-orbital-stage">
+    <div class="cat-stage-topbar">
+      <span class="cat-stage-kicker">Interactive Category Showcase</span>
+      <span class="cat-stage-counter" id="cat-stage-counter">1 / 5</span>
+    </div>
+
+    <div class="cat-stage-arena">
+      <div class="cat-stage-watermark" id="cat-stage-watermark" aria-hidden="true">HOME SERVICES</div>
+
+      <div class="cat-orbital-arc" id="cat-orbital-arc">
+        <button type="button" class="spotlight-card spotlight-card--svg" data-slot="-1" id="cat-orb-prev-preview" aria-label="Previous category">
+          <img class="spotlight-card-bg" src="images/cat-event.svg" alt="Previous category preview" />
+        </button>
+
+        <div class="spotlight-card spotlight-card--svg" data-slot="0" id="cat-orb-active">
+          <img class="spotlight-card-bg" src="images/cat-home.svg" alt="Home Services illustration" id="cat-orb-active-img" />
+        </div>
+
+        <button type="button" class="spotlight-card spotlight-card--svg" data-slot="1" id="cat-orb-next-preview" aria-label="Next category">
+          <img class="spotlight-card-bg" src="images/cat-education.svg" alt="Next category preview" />
+        </button>
+      </div>
+    </div>
+
+    <div class="cat-stage-footer">
+      <div class="cat-stage-info">
+        <h3 id="cat-stage-title">🏠 Home Services</h3>
+        <p id="cat-stage-desc">Plumbers, electricians, cleaners and other home maintenance professionals.</p>
+        <button type="button" class="btn btn-primary" id="cat-stage-explore">
+          Explore Home Services &nearr;
+        </button>
+      </div>
+
+      <div class="cat-stage-controls">
+        <div class="cat-stage-dots" id="cat-stage-dots" aria-label="Category slides"></div>
+        <button type="button" class="cat-arrow-btn" id="cat-orb-prev" aria-label="Previous category">&larr;</button>
+        <button type="button" class="cat-arrow-btn" id="cat-orb-next" aria-label="Next category">&rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cat-grid-heading">All Available Categories</div>
   <div class="category-list">
 
     <div class="category-card"
-         onclick="document.getElementById('category').value='Home Services';
+        onclick="document.getElementById('category').value='Home Services';
                   document.getElementById('selected-category-display').textContent='Selected: Home Services';
-                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+                  if(window.showPageView)window.showPageView('search')">
+      <div class="category-card-media">
+        <img src="images/cat-home.svg" alt="Home Services illustration" />
+      </div>
       <h3>🏠 Home Services</h3>
       <p>Plumbers, electricians, cleaners and other home maintenance professionals.</p>
     </div>
 
     <div class="category-card"
-         onclick="document.getElementById('category').value='Education';
+        onclick="document.getElementById('category').value='Education';
                   document.getElementById('selected-category-display').textContent='Selected: Education';
-                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+                  if(window.showPageView)window.showPageView('search')">
+      <div class="category-card-media">
+        <img src="images/cat-education.svg" alt="Education illustration" />
+      </div>
       <h3>📚 Education</h3>
       <p>Tutors, coaching centres and learning professionals for all subjects.</p>
     </div>
 
     <div class="category-card"
-         onclick="document.getElementById('category').value='Creative Services';
+        onclick="document.getElementById('category').value='Creative Services';
                   document.getElementById('selected-category-display').textContent='Selected: Creative Services';
-                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+                  if(window.showPageView)window.showPageView('search')">
+      <div class="category-card-media">
+        <img src="images/cat-creative.svg" alt="Creative Services illustration" />
+      </div>
       <h3>🎨 Creative Services</h3>
       <p>Photographers, graphic designers, illustrators and creative artists.</p>
     </div>
 
     <div class="category-card"
-         onclick="document.getElementById('category').value='Technical Services';
+        onclick="document.getElementById('category').value='Technical Services';
                   document.getElementById('selected-category-display').textContent='Selected: Technical Services';
-                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+                  if(window.showPageView)window.showPageView('search')">
+      <div class="category-card-media">
+        <img src="images/cat-technical.svg" alt="Technical Services illustration" />
+      </div>
       <h3>💻 Technical Services</h3>
       <p>IT support, laptop repair, software and networking professionals.</p>
     </div>
 
     <div class="category-card"
-         onclick="document.getElementById('category').value='Event Services';
+        onclick="document.getElementById('category').value='Event Services';
                   document.getElementById('selected-category-display').textContent='Selected: Event Services';
-                  document.getElementById('search').scrollIntoView({behavior:'smooth'})">
+                  if(window.showPageView)window.showPageView('search')">
+      <div class="category-card-media">
+        <img src="images/cat-event.svg" alt="Event Services illustration" />
+      </div>
       <h3>🎉 Event Services</h3>
       <p>Event planners, decorators, caterers and coordinators.</p>
     </div>
@@ -242,69 +461,36 @@
 
 
 <!-- =============================================================
-     ABOUT SECTION
-============================================================= -->
-<section class="about-section" id="about">
-  <h2>About ServiceMatch</h2>
-  <p>
-    ServiceMatch is a multi-category service discovery and ranking platform built for
-    KLE Technological University's BCA Mini Project. It connects customers with trusted
-    local service providers using a transparent weighted ranking algorithm — scoring
-    providers on service relevance, customer feedback, experience, location, price and
-    availability. Only verified providers appear in search results.
-  </p>
-  <div style="margin-top:16px;font-size:13px;color:#888;">
-    <strong>Academic Year:</strong> 2026–2027 &nbsp;|&nbsp;
-    <strong>Theme:</strong> Search and Ranking System &nbsp;|&nbsp;
-    <strong>Engine 3:</strong> Interface &amp; Access
-  </div>
-</section>
-
-
-<!-- =============================================================
-     FOOTER
-============================================================= -->
-<footer class="footer">
-  <p>&copy; 2026 <span>ServiceMatch</span> &nbsp;|&nbsp;
-     BCA Mini Project — KLE Technological University, Hubballi</p>
-</footer>
-
-
-<!-- =============================================================
-     PROVIDER DETAILS MODAL (FR7: full provider info)
-     Shown when user clicks "View Full Details" on a card.
-     Clicking outside the box or the Close button hides it.
+    PROVIDER DETAILS MODAL (FR7: full provider info)
 ============================================================= -->
 <div class="modal-overlay" id="details-overlay" role="dialog" aria-modal="true">
   <div class="modal-box">
     <button class="close-btn" id="close-details-x" aria-label="Close">&times;</button>
     <!-- Content is filled by showProviderDetails() in script.js -->
     <div id="details-content"></div>
-    <button class="btn btn-secondary" id="close-details-btn">Close Details</button>
+    <button class="btn btn-secondary" id="close-details-btn" type="button">Close Details</button>
   </div>
 </div>
 
 
 <!-- =============================================================
-     AUTH MODAL — LOGIN + REGISTRATION
-     Five panels; only one shown at a time.
-     Role tabs at top switch between panels.
+    AUTH MODAL — LOGIN + REGISTRATION
 ============================================================= -->
 <div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true"
-     aria-label="Login and Registration">
+    aria-label="Login and Registration">
   <div class="auth-container">
-    <button class="close-btn" id="close-auth-btn" aria-label="Close">&times;</button>
+    <button class="close-btn" id="close-auth-btn" aria-label="Close" type="button">&times;</button>
 
     <h2>ServiceMatch</h2>
     <p class="auth-subtitle">Login or create an account</p>
 
     <!-- ROLE TABS -->
     <div class="role-tabs" role="tablist">
-      <button class="role-tab active" id="tab-customer-login"    data-panel="customer-login"    role="tab">Customer Login</button>
-      <button class="role-tab"        id="tab-customer-register" data-panel="customer-register" role="tab">Customer Register</button>
-      <button class="role-tab"        id="tab-provider-login"    data-panel="provider-login"    role="tab">Provider Login</button>
-      <button class="role-tab"        id="tab-provider-register" data-panel="provider-register" role="tab">Provider Register</button>
-      <button class="role-tab"        id="tab-admin-login"       data-panel="admin-login"       role="tab">Admin Login</button>
+      <button class="role-tab active" id="tab-customer-login"    data-panel="customer-login"    role="tab" type="button">Customer Login</button>
+      <button class="role-tab"        id="tab-customer-register" data-panel="customer-register" role="tab" type="button">Customer Register</button>
+      <button class="role-tab"        id="tab-provider-login"    data-panel="provider-login"    role="tab" type="button">Provider Login</button>
+      <button class="role-tab"        id="tab-provider-register" data-panel="provider-register" role="tab" type="button">Provider Register</button>
+      <button class="role-tab"        id="tab-admin-login"       data-panel="admin-login"       role="tab" type="button">Admin Login</button>
     </div>
 
     <!-- ===== PANEL 1: Customer Login ===== -->
@@ -386,7 +572,7 @@
       </p>
     </div>
 
-    <!-- ===== PANEL 4: Provider Registration (FR6: category selection) ===== -->
+    <!-- ===== PANEL 4: Provider Registration (FR6) ===== -->
     <div id="panel-provider-register" class="hidden">
       <form class="auth-form" id="form-provider-register" novalidate>
         <div>
@@ -429,7 +615,7 @@
         </button>
       </p>
       <div class="auth-notice">
-        ⚠️ After registration, your profile will be <strong>pending admin verification</strong> (FR9).
+        After registration, your profile will be <strong>pending admin verification</strong> (FR9).
         You will appear in search results only after an administrator approves your profile.
       </div>
     </div>
@@ -457,14 +643,11 @@
 
 
 <!-- =============================================================
-     SCRIPTS
-     Load order:  api.js → auth.js → script.js
-     api.js must be first (script.js calls functions from it).
-     auth.js must be before script.js (script.js calls getSessionUser etc.).
+    SCRIPTS (Load order: api.js → auth.js → script.js)
 ============================================================= -->
-<script src="js/api.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/script.js"></script>
+<script src="js/api.js?v=8"></script>
+<script src="js/auth.js?v=8"></script>
+<script src="js/script.js?v=8"></script>
 
 </body>
 </html>

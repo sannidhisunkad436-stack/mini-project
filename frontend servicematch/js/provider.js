@@ -1,6 +1,6 @@
 /* ============================================================
-   ServiceMatch – Provider Dashboard Logic
-   File: js/provider.js
+  ServiceMatch – Provider Dashboard Logic
+  File: js/provider.js
    ============================================================ */
 
 'use strict';
@@ -14,7 +14,7 @@ let currentFilter     = 'all';
 let availabilitySlots = [];
 
 /* ----------------------------------------------------------
-   PAGE INITIALISATION
+  PAGE INITIALISATION
    ---------------------------------------------------------- */
 async function initProviderDashboard() {
   try {
@@ -71,7 +71,7 @@ function updateHeaderUser() {
 }
 
 /* ----------------------------------------------------------
-   TAB SWITCHING
+  TAB SWITCHING
    ---------------------------------------------------------- */
 function setupTabs() {
   const tabs   = document.querySelectorAll('.dash-tab');
@@ -90,7 +90,7 @@ function setupTabs() {
 }
 
 /* ----------------------------------------------------------
-   INCOMING REQUESTS (FR20, FR21)
+  INCOMING REQUESTS (FR20, FR21)
    ---------------------------------------------------------- */
 async function loadProviderRequests() {
   const container = document.getElementById('prov-requests-container');
@@ -216,7 +216,7 @@ async function handleRequestCardAction(e) {
 }
 
 /* ----------------------------------------------------------
-   PROVIDER PROFILE (FR7, FR27)
+  PROVIDER PROFILE (FR7, FR27)
    ---------------------------------------------------------- */
 async function loadProviderProfile() {
   if (!currentUser || !currentUser.providerId) return;
@@ -306,7 +306,7 @@ async function handleProfileSubmit(event) {
 }
 
 /* ----------------------------------------------------------
-   MY SERVICES MANAGEMENT
+  MY SERVICES MANAGEMENT
    ---------------------------------------------------------- */
 async function loadCategoriesForServices() {
   const select = document.getElementById('svc-category');
@@ -465,7 +465,7 @@ async function handleServiceTableAction(e) {
 }
 
 /* ----------------------------------------------------------
-   AVAILABILITY MANAGEMENT (FR8)
+  AVAILABILITY MANAGEMENT (FR8)
    ---------------------------------------------------------- */
 function renderAvailabilityList() {
   const listEl = document.getElementById('avail-list');

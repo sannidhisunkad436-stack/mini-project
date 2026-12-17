@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bgBeauty" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2F1EF"/>
+      <stop offset="100%" stop-color="#B7E2F4"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#bgBeauty)"/>
+  <circle cx="60" cy="42" r="34" fill="#FFFFFF" fill-opacity="0.55"/>
+  <circle cx="262" cy="140" r="38" fill="#FFEA1F" fill-opacity="0.34"/>
+  <ellipse cx="160" cy="146" rx="84" ry="10" fill="#10292D" fill-opacity="0.1"/>
+  <!-- Hand Mirror -->
+  <circle cx="144" cy="76" r="36" fill="#FFFFFF" stroke="#10292D" stroke-width="3"/>
+  <circle cx="144" cy="76" r="26" fill="#DCF1FA" stroke="#10292D" stroke-width="2.2"/>
+  <path d="M132 68L142 58M136 80L154 62" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <rect x="137" y="112" width="14" height="30" rx="7" fill="#FFEA1F" stroke="#10292D" stroke-width="2.6"/>
+  <!-- Lipstick / Brush -->
+  <rect x="198" y="88" width="24" height="50" rx="5" fill="#FFFFFF" stroke="#10292D" stroke-width="2.6"/>
+  <rect x="202" y="70" width="16" height="18" rx="3" fill="#B7E2F4" stroke="#10292D" stroke-width="2.4"/>
+  <path d="M204 70V54C204 54 212 46 216 54V70" fill="#FFEA1F" stroke="#10292D" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Sparkles -->
+  <path d="M88 68L91 75L98 78L91 81L88 88L85 81L78 78L85 75Z" fill="#FFEA1F" stroke="#10292D" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M234 48L236.5 54L242.5 56.5L236.5 59L234 65L231.5 59L225.5 56.5L231.5 54Z" fill="#FFFFFF" stroke="#10292D" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

@@ -1,6 +1,6 @@
 /* ============================================================
-   ServiceMatch – Customer Dashboard Logic
-   File: js/customer.js
+  ServiceMatch – Customer Dashboard Logic
+  File: js/customer.js
    ============================================================ */
 
 'use strict';
@@ -73,7 +73,7 @@ function updateHeaderUser() {
 }
 
 /* ----------------------------------------------------------
-   TAB SWITCHING
+  TAB SWITCHING
    ---------------------------------------------------------- */
 function setupTabs() {
   const tabs   = document.querySelectorAll('.dash-tab');
@@ -103,7 +103,7 @@ function activateTab(tabName) {
 }
 
 /* ----------------------------------------------------------
-   PROVIDER & SERVICE DROPDOWNS FOR NEW REQUEST (Task 7)
+  PROVIDER & SERVICE DROPDOWNS FOR NEW REQUEST (Task 7)
    ---------------------------------------------------------- */
 async function loadVerifiedProvidersDropdown() {
   const provSelect = document.getElementById('req-provider');
@@ -198,7 +198,7 @@ async function loadServicesForSelectedProvider(providerId) {
 }
 
 /* ----------------------------------------------------------
-   LOAD AND DISPLAY REQUESTS (FR20)
+  LOAD AND DISPLAY REQUESTS (FR20)
    ---------------------------------------------------------- */
 async function loadRequests() {
   try {
@@ -322,7 +322,7 @@ function goToReview(requestId) {
 }
 
 /* ----------------------------------------------------------
-   REVIEW ELIGIBLE LIST + FORM (FR22)
+  REVIEW ELIGIBLE LIST + FORM (FR22)
    ---------------------------------------------------------- */
 function renderReviewEligibleList() {
   const eligible = allRequests.filter(r => r.status === 'completed' && !r.hasReview);
@@ -361,7 +361,7 @@ function renderReviewForm(requestId) {
 
   selectedRating = 0;
   const formArea = document.getElementById('active-review-form') ||
-                   document.getElementById('review-eligible-list');
+                  document.getElementById('review-eligible-list');
 
   formArea.innerHTML = `
     <div class="review-form" id="review-form-${Number(req.id)}">
@@ -476,7 +476,7 @@ async function reportReview(requestId) {
 }
 
 /* ----------------------------------------------------------
-   NEW SERVICE REQUEST (FR19)
+  NEW SERVICE REQUEST (FR19)
    ---------------------------------------------------------- */
 async function handleNewRequest(event) {
   event.preventDefault();
@@ -528,7 +528,7 @@ async function handleNewRequest(event) {
 }
 
 /* ----------------------------------------------------------
-   ACCOUNT UPDATE (FR4)
+  ACCOUNT UPDATE (FR4)
    ---------------------------------------------------------- */
 async function handleAccountUpdate(event) {
   event.preventDefault();

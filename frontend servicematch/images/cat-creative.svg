@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bgCreative" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2F1EF"/>
+      <stop offset="100%" stop-color="#B7E2F4"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#bgCreative)"/>
+  <circle cx="260" cy="40" r="38" fill="#FFEA1F" fill-opacity="0.32"/>
+  <circle cx="62" cy="144" r="34" fill="#FFFFFF" fill-opacity="0.55"/>
+  <ellipse cx="160" cy="146" rx="86" ry="10" fill="#10292D" fill-opacity="0.1"/>
+  <!-- Camera Body -->
+  <rect x="86" y="60" width="128" height="80" rx="14" fill="#FFFFFF" stroke="#10292D" stroke-width="3"/>
+  <path d="M122 60L130 46H170L178 60" fill="#E2F1EF" stroke="#10292D" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="150" cy="100" r="26" fill="#B7E2F4" stroke="#10292D" stroke-width="3"/>
+  <circle cx="150" cy="100" r="15" fill="#10292D"/>
+  <circle cx="144" cy="94" r="4.5" fill="#FFFFFF"/>
+  <circle cx="195" cy="76" r="5" fill="#FFEA1F" stroke="#10292D" stroke-width="2"/>
+  <!-- Floating Design Palette Card -->
+  <g transform="translate(184 82)">
+    <rect x="0" y="0" width="66" height="54" rx="12" fill="#FFFFFF" stroke="#10292D" stroke-width="2.6"/>
+    <circle cx="18" cy="18" r="6" fill="#FFEA1F" stroke="#10292D" stroke-width="1.8"/>
+    <circle cx="36" cy="18" r="6" fill="#B7E2F4" stroke="#10292D" stroke-width="1.8"/>
+    <circle cx="52" cy="24" r="5" fill="#BDD6D2" stroke="#10292D" stroke-width="1.8"/>
+    <path d="M14 38H50" stroke="#10292D" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

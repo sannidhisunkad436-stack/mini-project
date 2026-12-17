@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <defs>
+    <linearGradient id="bgMovers" x1="0" y1="0" x2="320" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DCF1FA"/>
+      <stop offset="100%" stop-color="#E2F1EF"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#bgMovers)"/>
+  <circle cx="58" cy="42" r="34" fill="#FFFFFF" fill-opacity="0.55"/>
+  <circle cx="264" cy="140" r="36" fill="#FFEA1F" fill-opacity="0.32"/>
+  <ellipse cx="160" cy="144" rx="96" ry="10" fill="#10292D" fill-opacity="0.1"/>
+  <!-- Truck Cargo Box -->
+  <rect x="76" y="54" width="112" height="72" rx="10" fill="#FFFFFF" stroke="#10292D" stroke-width="3"/>
+  <rect x="96" y="72" width="44" height="32" rx="6" fill="#FFEA1F" stroke="#10292D" stroke-width="2.2"/>
+  <path d="M118 72V86" stroke="#10292D" stroke-width="2.2"/>
+  <!-- Truck Cab -->
+  <path d="M188 74H224C231 74 238 80 240 88L244 106V126H188V74Z" fill="#B7E2F4" stroke="#10292D" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="198" y="84" width="30" height="20" rx="4" fill="#FFFFFF" stroke="#10292D" stroke-width="2.2"/>
+  <!-- Wheels -->
+  <circle cx="110" cy="128" r="14" fill="#10292D"/>
+  <circle cx="110" cy="128" r="5.5" fill="#FFFFFF"/>
+  <circle cx="216" cy="128" r="14" fill="#10292D"/>
+  <circle cx="216" cy="128" r="5.5" fill="#FFFFFF"/>
+</svg>

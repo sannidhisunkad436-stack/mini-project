@@ -72,9 +72,9 @@ function requireRole(role) {
 
 function getDashboardUrl(role) {
   const base = window.location.pathname.includes('/pages/') ? '' : 'pages/';
-  if (role === 'customer') return base + 'customer-dashboard.html';
-  if (role === 'provider') return base + 'provider-dashboard.html';
-  if (role === 'admin')    return base + 'admin.html';
+  if (role === 'customer') return base + 'customer-dashboard.html?v=14';
+  if (role === 'provider') return base + 'provider-dashboard.html?v=14';
+  if (role === 'admin')    return base + 'admin.html?v=14';
   return 'index.html';
 }
 

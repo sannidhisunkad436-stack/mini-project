@@ -439,7 +439,7 @@ function openRequestForm(providerId, providerName) {
   }
   localStorage.setItem('sm_request_provider_id',   String(providerId));
   localStorage.setItem('sm_request_provider_name', providerName || '');
-  window.location.href = 'pages/customer-dashboard.html?tab=new-request';
+  window.location.href = 'pages/customer-dashboard.html?tab=new-request&v=14';
 }
 
 /* ----------------------------------------------------------

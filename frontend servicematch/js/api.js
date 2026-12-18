@@ -16,7 +16,7 @@ const API_BASE_URL = 'http://localhost:8080/api';
 /* ----------------------------------------------------------
   SECTION 1B: LOCAL DEMO STORE (Active only when DEMO_MODE = true)
    ---------------------------------------------------------- */
-const DEMO_STORAGE_KEY = 'sm_demo_db_v5';
+const DEMO_STORAGE_KEY = 'sm_demo_db_v8';
 
 function createInitialDemoDb() {
   return {
@@ -26,6 +26,14 @@ function createInitialDemoDb() {
       { id: 102, name: 'Aarav Mehta', email: 'aarav@example.com', phone: '9876500011', password: 'password123', role: 'customer' },
       { id: 103, name: 'Neha Kulkarni', email: 'neha@example.com', phone: '9876500012', password: 'password123', role: 'customer' },
       { id: 104, name: 'Rohan Verma', email: 'rohan@example.com', phone: '9876500013', password: 'password123', role: 'customer' },
+      { id: 105, name: 'Snehal Patil', email: 'snehal@example.com', phone: '9876500015', password: 'password123', role: 'customer' },
+      { id: 106, name: 'Karthik Rao', email: 'karthik@example.com', phone: '9876500016', password: 'password123', role: 'customer' },
+      { id: 107, name: 'Divya Hegde', email: 'divya@example.com', phone: '9876500017', password: 'password123', role: 'customer' },
+      { id: 108, name: 'Siddharth Joshi', email: 'siddharth@example.com', phone: '9876500018', password: 'password123', role: 'customer' },
+      { id: 109, name: 'Ananya Bhat', email: 'ananya.c@example.com', phone: '9876500019', password: 'password123', role: 'customer' },
+      { id: 110, name: 'Vikram Shetty', email: 'vikram.c@example.com', phone: '9876500020', password: 'password123', role: 'customer' },
+      { id: 111, name: 'Meghna Desai', email: 'meghna@example.com', phone: '9876500021', password: 'password123', role: 'customer' },
+      { id: 112, name: 'Pranav Kamath', email: 'pranav@example.com', phone: '9876500022', password: 'password123', role: 'customer' },
       { id: 201, name: 'Ramesh Kulkarni', email: 'ramesh@example.com', phone: '9876500002', password: 'password123', role: 'provider', providerId: 1 },
       { id: 202, name: 'Ananya Deshpande', email: 'ananya@example.com', phone: '9876500003', password: 'password123', role: 'provider', providerId: 2 },
       { id: 203, name: 'Vikram Patil', email: 'vikram@example.com', phone: '9876500004', password: 'password123', role: 'provider', providerId: 3 },
@@ -579,22 +587,16 @@ function appendRegionalProviders(db) {
   db.categories.forEach(function(c) { catIdByName[c.name] = c.id; });
 
   const decemberAllSlots = buildDecemberAllSlots();
-  const slotTemplates = [
-    [{ date: '2026-12-17', time: 'Morning' }, { date: '2026-12-18', time: 'Afternoon' }],
-    [{ date: '2026-12-17', time: 'Afternoon' }, { date: '2026-12-19', time: 'Morning' }],
-    [{ date: '2026-12-18', time: 'Morning' }, { date: '2026-12-19', time: 'Evening' }],
-    [{ date: '2026-12-18', time: 'Evening' }, { date: '2026-12-20', time: 'Morning' }]
-  ];
 
   let nextUserId = Math.max(200, ...db.users.map(function(u) { return u.id; })) + 1;
   let nextProviderId = Math.max(0, ...db.providers.map(function(p) { return p.id; })) + 1;
   let nextServiceId = Math.max(0, ...db.services.map(function(s) { return s.id; })) + 1;
 
-  REGIONAL_PROVIDER_SEEDS.forEach(function(row, idx) {
+  REGIONAL_PROVIDER_SEEDS.forEach(function(row) {
     const [
       name, businessName, categoryName, location, serviceArea,
       experience, startingPrice, rating, totalReviews, description,
-      serviceName, servicePrice, serviceDesc, slotMode
+      serviceName, servicePrice, serviceDesc
     ] = row;
 
     const pid = nextProviderId++;
@@ -630,9 +632,7 @@ function appendRegionalProviders(db) {
       verificationStatus: 'verified',
       isActive: true,
       description: description,
-      availableSlots: slotMode === 'december-all'
-        ? decemberAllSlots.map(function(s) { return { date: s.date, time: s.time }; })
-        : slotTemplates[idx % slotTemplates.length]
+      availableSlots: decemberAllSlots.map(function(s) { return { date: s.date, time: s.time }; })
     });
 
     db.services.push({
@@ -710,6 +710,130 @@ function mergeLegacyDemoDb(targetDb, legacyRaw) {
   } catch (_) {}
 }
 
+function ensureProviderServiceRequests(db) {
+  const customers = (db.users || []).filter(function(u) { return u && u.role === 'customer'; });
+  if (!customers.length || !Array.isArray(db.providers)) return;
+
+  db.requests = Array.isArray(db.requests) ? db.requests : [];
+  const servicesByProv = {};
+  (db.services || []).forEach(function(s) {
+    if (!servicesByProv[s.providerId]) servicesByProv[s.providerId] = [];
+    servicesByProv[s.providerId].push(s);
+  });
+
+  const existingByProv = {};
+  const usedSlotByProv = new Set();
+  let maxReqId = 0;
+  db.requests.forEach(function(r) {
+    if (r.id > maxReqId) maxReqId = r.id;
+    existingByProv[r.providerId] = (existingByProv[r.providerId] || 0) + 1;
+    if (r.preferredDate && r.preferredTime) {
+      usedSlotByProv.add(r.providerId + '|' + r.preferredDate + '|' + r.preferredTime);
+    }
+  });
+
+  const remoteCategories = new Set([
+    'Education', 'Creative Services', 'Technical Services', 'Legal & Finance', 'Music & Art Coaching'
+  ]);
+  const noteTemplates = [
+    function(svc, area) { return 'Need ' + svc + ' at ' + area + '. Please confirm availability for this slot.'; },
+    function(svc, area) { return 'Looking for a reliable ' + svc + ' session near ' + area + ' with all required setup.'; },
+    function(svc, area) { return 'Booking ' + svc + ' for our household/family in ' + area + ' on the preferred date.'; },
+    function(svc, area) { return 'Follow-up request for ' + svc + ' in ' + area + '; flexible on exact arrival window.'; }
+  ];
+  const fallbackTimes = ['Morning', 'Afternoon', 'Evening'];
+  const statusCycles = [
+    ['pending', 'accepted', 'completed', 'pending'],
+    ['accepted', 'completed', 'pending', 'accepted'],
+    ['completed', 'pending', 'accepted', 'completed'],
+    ['pending', 'completed', 'accepted', 'rejected']
+  ];
+  const targetPerProvider = 4;
+
+  db.providers.forEach(function(prov, pIdx) {
+    const existingCount = existingByProv[prov.id] || 0;
+    const needed = Math.max(0, targetPerProvider - existingCount);
+    if (needed === 0) return;
+
+    const provServices = servicesByProv[prov.id] || [];
+    const primaryCat = (prov.categories && prov.categories[0]) || prov.category || 'General Service';
+    const slots = Array.isArray(prov.availableSlots) ? prov.availableSlots : [];
+    const areas = Array.isArray(prov.serviceArea) && prov.serviceArea.length ? prov.serviceArea : [prov.location || 'Hubballi'];
+    const city = prov.location || 'Hubballi';
+    const cycle = statusCycles[pIdx % statusCycles.length];
+
+    let slotOffset = 0;
+    for (let k = 0; k < needed; k++) {
+      const cust = customers[(pIdx * 3 + existingCount + k) % customers.length];
+      const svcObj = provServices.length ? provServices[(existingCount + k) % provServices.length] : null;
+      const svcName = svcObj ? svcObj.serviceName : (primaryCat + ' Consultation');
+      const svcId = svcObj ? svcObj.id : 1;
+
+      let chosenDate = '';
+      let chosenTime = '';
+      // Prefer provider's advertised slots without reusing an already-booked slot
+      while (slotOffset < slots.length) {
+        const candidate = slots[slotOffset++];
+        const key = prov.id + '|' + candidate.date + '|' + candidate.time;
+        if (!usedSlotByProv.has(key)) {
+          chosenDate = candidate.date;
+          chosenTime = candidate.time;
+          usedSlotByProv.add(key);
+          break;
+        }
+      }
+      if (!chosenDate) {
+        let dayNum = 10 + ((pIdx + k * 5) % 18);
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const d = '2026-12-' + String(dayNum).padStart(2, '0');
+          const t = fallbackTimes[(pIdx + k + attempt) % fallbackTimes.length];
+          const key = prov.id + '|' + d + '|' + t;
+          if (!usedSlotByProv.has(key)) {
+            chosenDate = d;
+            chosenTime = t;
+            usedSlotByProv.add(key);
+            break;
+          }
+          dayNum = (dayNum % 28) + 1;
+        }
+      }
+
+      const area = areas[(existingCount + k) % areas.length];
+      const fullLoc = area.toLowerCase() === city.toLowerCase() ? city : (area + ', ' + city);
+      const status = cycle[(existingCount + k) % cycle.length];
+      const serviceMode = (remoteCategories.has(primaryCat) && (k % 2 === 1)) ? 'Remote' : 'On-site';
+      const subDay = Math.max(1, Math.min(17, Number(chosenDate.slice(-2)) - 3));
+      const submittedOn = '2026-12-' + String(subDay).padStart(2, '0');
+
+      db.requests.push({
+        id: ++maxReqId,
+        customerId: cust.id,
+        customerName: cust.name,
+        providerId: prov.id,
+        providerName: prov.name,
+        serviceId: svcId,
+        service: svcName,
+        preferredDate: chosenDate,
+        preferredTime: chosenTime,
+        location: fullLoc,
+        serviceMode: serviceMode,
+        description: noteTemplates[(pIdx + k) % noteTemplates.length](svcName, area),
+        submittedOn: submittedOn,
+        status: status,
+        hasReview: false,
+        rating: null
+      });
+    }
+  });
+}
+
+function ensureAllDecemberSlots(db) {
+  const decemberAllSlots = buildDecemberAllSlots();
+  (db.providers || []).forEach(function(p) {
+    p.availableSlots = decemberAllSlots.map(function(s) { return { date: s.date, time: s.time }; });
+  });
+}
+
 function getDemoDb() {
   try {
     const raw = localStorage.getItem(DEMO_STORAGE_KEY);
@@ -717,12 +841,27 @@ function getDemoDb() {
   } catch (_) {}
   const initial = createInitialDemoDb();
   appendRegionalProviders(initial);
-  const legacyRaw = localStorage.getItem('sm_demo_db_v4')
-    || localStorage.getItem('sm_demo_db_v3')
-    || localStorage.getItem('sm_demo_db_v2');
+  const legacyKeys = [
+    'sm_demo_db_v7',
+    'sm_demo_db_v6',
+    'sm_demo_db_v5',
+    'sm_demo_db_v4',
+    'sm_demo_db_v3',
+    'sm_demo_db_v2'
+  ];
+  let legacyRaw = null;
+  for (let i = 0; i < legacyKeys.length; i++) {
+    legacyRaw = localStorage.getItem(legacyKeys[i]);
+    if (legacyRaw) break;
+  }
   if (legacyRaw) {
     mergeLegacyDemoDb(initial, legacyRaw);
   }
+  ensureAllDecemberSlots(initial);
+  ensureProviderServiceRequests(initial);
+  legacyKeys.forEach(function(oldKey) {
+    try { localStorage.removeItem(oldKey); } catch (_) {}
+  });
   saveDemoDb(initial);
   return initial;
 }

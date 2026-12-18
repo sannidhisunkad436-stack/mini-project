@@ -16,7 +16,7 @@ const API_BASE_URL = 'http://localhost:8080/api';
 /* ----------------------------------------------------------
   SECTION 1B: LOCAL DEMO STORE (Active only when DEMO_MODE = true)
    ---------------------------------------------------------- */
-const DEMO_STORAGE_KEY = 'sm_demo_db_v4';
+const DEMO_STORAGE_KEY = 'sm_demo_db_v5';
 
 function createInitialDemoDb() {
   return {
@@ -552,13 +552,33 @@ const REGIONAL_PROVIDER_SEEDS = [
   ['Kavya Gowda', 'NatyaKala Dance & Bharatanatyam', 'Music & Art Coaching', 'Mysuru', ['Mysuru', 'Saraswathipuram'], 9, 550, 4.9, 26, 'Bharatanatyam adavus, semi-classical choreography, and annual stage prep.', 'Bharatanatyam & Semi-Classical Class', 550, 'Posture, mudras, and rhythm coaching.'],
   ['Prashant Kulkarni', 'Tabla & Flute Rhythm School', 'Music & Art Coaching', 'Dharwad', ['Dharwad', 'Hubballi'], 10, 500, 4.8, 19, 'Hindustani tabla taal training and bamboo flute basics at home or online.', 'Tabla & Rhythm Foundation Class', 500, 'Hand placement and teen-taal composition.'],
   ['Aishwarya Deshmukh', 'CraftBox Calligraphy & Clay Art', 'Music & Art Coaching', 'Belagavi', ['Belagavi', 'Tilakwadi'], 5, 400, 4.7, 14, 'Brush calligraphy, mandala art, and clay modeling classes for kids.', 'Mandala & Calligraphy Session', 400, 'Relaxing guided lettering and art class.'],
-  ['Raghavendra Bhat', 'Bhat Violin & Sketch Academy', 'Music & Art Coaching', 'Udupi', ['Udupi', 'Manipal'], 8, 500, 4.8, 16, 'Carnatic violin fundamentals, pencil portrait shading, and weekend art camps.', 'Violin Basics & Portrait Sketching', 500, '60-minute individual music or sketching lesson.']
+  ['Raghavendra Bhat', 'Bhat Violin & Sketch Academy', 'Music & Art Coaching', 'Udupi', ['Udupi', 'Manipal'], 8, 500, 4.8, 16, 'Carnatic violin fundamentals, pencil portrait shading, and weekend art camps.', 'Violin Basics & Portrait Sketching', 500, '60-minute individual music or sketching lesson.'],
+  ['Shraddha Kulkarni', 'Sangeet Sadhana Vocal Studio', 'Music & Art Coaching', 'Hubballi', ['Hubballi', 'Vidyanagar', 'Deshpande Nagar'], 7, 450, 4.9, 26, 'Classical and light vocal training, harmonium accompaniment, and sugama sangeeta.', 'Light & Classical Vocal Coaching', 450, '60-minute vocal warmups, swara practice, and song coaching.', 'december-all'],
+  ['Varun Deshpande', 'NoteCraft Piano & Keyboard Lab', 'Music & Art Coaching', 'Hubballi', ['Hubballi', 'Keshwapur', 'Unkal'], 6, 500, 4.8, 21, 'Electronic keyboard, piano chords, staff notation, and instrumental arrangements.', 'Keyboard & Piano Chords Class', 500, 'Hands-on chord progression and melody session.', 'december-all'],
+  ['Meghana Patil', 'Rangoli & Canvas Fine Arts', 'Music & Art Coaching', 'Hubballi', ['Hubballi', 'Gokul Road', 'Vidyanagar'], 5, 400, 4.8, 18, 'Acrylic painting, oil pastels, portrait sketching, and school art portfolio guidance.', 'Acrylic Painting & Sketching Class', 400, 'Guided 90-minute canvas and shading workshop.', 'december-all'],
+  ['Nikhil Nadkarni', 'Nadkarni Flute & Bansuri Gurukul', 'Music & Art Coaching', 'Hubballi', ['Hubballi', 'Deshpande Nagar', 'Navanagar'], 9, 550, 4.9, 23, 'Hindustani bamboo flute (bansuri) fingering, breath control, and raga improvisation.', '1-on-1 Bansuri Flute Training', 550, 'Breath control, sargam, and raga alankar session.', 'december-all'],
+  ['Tejaswini Joshi', 'NrityaTarang Kathak & Folk Dance', 'Music & Art Coaching', 'Hubballi', ['Hubballi', 'Keshwapur', 'Shirur Park'], 8, 600, 4.9, 27, 'Kathak tatkar, graceful choreography, and cultural or wedding dance preparation.', 'Kathak & Semi-Classical Dance', 600, '60-minute footwork, mudras, and choreography session.', 'december-all'],
+  ['Rohan Kulkarni', 'BeatBox Drums & Percussion Hub', 'Music & Art Coaching', 'Hubballi', ['Hubballi', 'Vidyanagar', 'Gokul Road'], 6, 500, 4.7, 15, 'Acoustic drums, cajon, djembe rhythm grooves, and live band timing workshops.', 'Drums & Cajon Rhythm Coaching', 500, 'Rudiments, beat patterns, and tempo training.', 'december-all'],
+  ['Pallavi Bhat', 'KalaKriti Craft & Calligraphy', 'Music & Art Coaching', 'Hubballi', ['Hubballi', 'Navanagar', 'Unkal'], 4, 350, 4.8, 16, 'Brush calligraphy, terracotta clay craft, mandala art, and kids creative workshops.', 'Calligraphy & Creative Craft Workshop', 350, 'Relaxing hand-lettering and craft session.', 'december-all']
 ];
+
+function buildDecemberAllSlots() {
+  const slots = [];
+  const times = ['Morning', 'Afternoon', 'Evening'];
+  for (let day = 1; day <= 31; day++) {
+    const dateStr = '2026-12-' + String(day).padStart(2, '0');
+    times.forEach(function(time) {
+      slots.push({ date: dateStr, time: time });
+    });
+  }
+  return slots;
+}
 
 function appendRegionalProviders(db) {
   const catIdByName = {};
   db.categories.forEach(function(c) { catIdByName[c.name] = c.id; });
 
+  const decemberAllSlots = buildDecemberAllSlots();
   const slotTemplates = [
     [{ date: '2026-12-17', time: 'Morning' }, { date: '2026-12-18', time: 'Afternoon' }],
     [{ date: '2026-12-17', time: 'Afternoon' }, { date: '2026-12-19', time: 'Morning' }],
@@ -574,7 +594,7 @@ function appendRegionalProviders(db) {
     const [
       name, businessName, categoryName, location, serviceArea,
       experience, startingPrice, rating, totalReviews, description,
-      serviceName, servicePrice, serviceDesc
+      serviceName, servicePrice, serviceDesc, slotMode
     ] = row;
 
     const pid = nextProviderId++;
@@ -610,7 +630,9 @@ function appendRegionalProviders(db) {
       verificationStatus: 'verified',
       isActive: true,
       description: description,
-      availableSlots: slotTemplates[idx % slotTemplates.length]
+      availableSlots: slotMode === 'december-all'
+        ? decemberAllSlots.map(function(s) { return { date: s.date, time: s.time }; })
+        : slotTemplates[idx % slotTemplates.length]
     });
 
     db.services.push({
@@ -695,7 +717,9 @@ function getDemoDb() {
   } catch (_) {}
   const initial = createInitialDemoDb();
   appendRegionalProviders(initial);
-  const legacyRaw = localStorage.getItem('sm_demo_db_v3') || localStorage.getItem('sm_demo_db_v2');
+  const legacyRaw = localStorage.getItem('sm_demo_db_v4')
+    || localStorage.getItem('sm_demo_db_v3')
+    || localStorage.getItem('sm_demo_db_v2');
   if (legacyRaw) {
     mergeLegacyDemoDb(initial, legacyRaw);
   }

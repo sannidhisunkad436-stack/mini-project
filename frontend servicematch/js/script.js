@@ -164,7 +164,7 @@ const FEMALE_FIRST_NAMES = new Set([
   'meenakshi', 'anjali', 'sana', 'divya', 'pooja', 'keerthi', 'lata',
   'kaveri', 'nisha', 'madhuri', 'savita', 'rekha', 'clara', 'snehalata',
   'shobha', 'shilpa', 'anitha', 'vidushi', 'kavya', 'aishwarya', 'rashmi',
-  'anusha', 'neha', 'priya', 'aditi', 'snehal'
+  'anusha', 'neha', 'priya', 'aditi', 'snehal', 'shraddha', 'meghana', 'tejaswini'
 ]);
 
 function isFemaleProviderName(fullName) {

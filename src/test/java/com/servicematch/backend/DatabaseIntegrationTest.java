@@ -6,7 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDate;
+import java.time.format.TextStyle;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -169,49 +172,55 @@ class DatabaseIntegrationTest {
                 authAs(provAuth.id(), "provider"));
         assertEquals(200, profUpdate.getStatusCode().value());
 
+        LocalDate futureDate1 = LocalDate.now().plusDays(5);
+        LocalDate futureDate2 = LocalDate.now().plusDays(6);
+        String futureStr1 = futureDate1.toString();
+        String futureStr2 = futureDate2.toString();
+        String expectedDow1 = futureDate1.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+
         ResponseEntity<?> availUpdate = providerController.updateAvailability(
                 provAuth.providerId(),
                 new AvailabilityUpdateInput(List.of(
-                        new AvailabilitySlot("2026-12-20", "Morning"),
-                        new AvailabilitySlot("2026-12-21", "Afternoon")
+                        new AvailabilitySlot(futureStr1, "Morning"),
+                        new AvailabilitySlot(futureStr2, "Afternoon")
                 )),
                 authAs(provAuth.id(), "provider"));
         assertEquals(200, availUpdate.getStatusCode().value());
 
         // Verify availability table saved both exact date/slot AND day_of_week/start_time/end_time
         Integer availRows = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM availability WHERE provider_id = ? AND available_date = DATE '2026-12-20' AND time_slot = 'Morning' AND day_of_week = 'Sunday'",
-                Integer.class, provAuth.providerId());
+                "SELECT COUNT(*) FROM availability WHERE provider_id = ? AND available_date = ? AND time_slot = 'Morning' AND day_of_week = ?",
+                Integer.class, provAuth.providerId(), java.sql.Date.valueOf(futureDate1), expectedDow1);
         assertEquals(1, availRows);
 
         // 5. Before admin verification, provider does not appear in search
         List<ProviderResult> preVerify = providerController.search(
-                new SearchRequest(null, "Home Services", "Hubballi", "1500", "2026-12-20", "Morning"));
+                new SearchRequest(null, "Home Services", "Hubballi", "1500", futureStr1, "Morning"));
         assertTrue(preVerify.stream().noneMatch(p -> p.id().equals(provAuth.providerId())));
 
-        // 6. Admin verifies provider -> appears in search
+        // 6. Admin verifies provider -> appears in search (including synonym/typo tolerance)
         ResponseEntity<?> verifyRes = providerController.updateVerification(
                 provAuth.providerId(), Map.of("verificationStatus", "verified"), authAs(admin.id(), "admin"));
         assertEquals(200, verifyRes.getStatusCode().value());
 
         List<ProviderResult> postVerify = providerController.search(
-                new SearchRequest(null, "Home Services", "Hubballi", "1500", "2026-12-20", "Morning"));
+                new SearchRequest("plumber", "Home Services", "Hubbaalli", "1500", futureStr1, "Morning"));
         assertTrue(postVerify.stream().anyMatch(p -> p.id().equals(provAuth.providerId())));
 
         // 7. Reject past-date booking; then two customers request same future date & time slot
         ResponseEntity<?> pastBooking = requestController.create(new ServiceRequestInput(
                 provAuth.providerId(), null, provServices.get(0).id(), "Pipe Repair",
-                "2026-12-01", "Morning", "Hubballi", "On-site", "Past date test"),
+                LocalDate.now().minusDays(5).toString(), "Morning", "Hubballi", "On-site", "Past date test"),
                 authAs(cust1.id(), "customer"));
         assertEquals(400, pastBooking.getStatusCode().value());
 
         ServiceRequest req1 = (ServiceRequest) requestController.create(new ServiceRequestInput(
                 provAuth.providerId(), null, provServices.get(0).id(), "Pipe Repair",
-                "2026-12-20", "Morning", "Hubballi", "On-site", "Fix kitchen tap"),
+                futureStr1, "Morning", "Hubballi", "On-site", "Fix kitchen tap"),
                 authAs(cust1.id(), "customer")).getBody();
         ServiceRequest req2 = (ServiceRequest) requestController.create(new ServiceRequestInput(
                 provAuth.providerId(), null, null, "Pipe Repair",
-                "2026-12-20", "Morning", "Hubballi", "On-site", "Fix bathroom tap"),
+                futureStr1, "Morning", "Hubballi", "On-site", "Fix bathroom tap"),
                 authAs(cust2.id(), "customer")).getBody();
         assertNotNull(req1);
         assertNotNull(req2);
@@ -227,7 +236,7 @@ class DatabaseIntegrationTest {
 
         // Search excludes booked slot (FR12)
         List<ProviderResult> bookedSlotSearch = providerController.search(
-                new SearchRequest(null, "Home Services", "Hubballi", "1500", "2026-12-20", "Morning"));
+                new SearchRequest(null, "Home Services", "Hubballi", "1500", futureStr1, "Morning"));
         assertTrue(bookedSlotSearch.stream().noneMatch(p -> p.id().equals(provAuth.providerId())));
 
         // 8. Complete req1 & submit review

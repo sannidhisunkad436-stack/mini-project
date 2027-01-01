@@ -38,6 +38,11 @@ async function initCustomerDashboard() {
     localStorage.removeItem('sm_request_provider_name');
   }
 
+  const reqDateInput = document.getElementById('req-date');
+  if (reqDateInput) {
+    reqDateInput.min = new Date().toISOString().split('T')[0];
+  }
+
   document.getElementById('req-provider').addEventListener('change', handleProviderSelectChange);
   document.getElementById('form-new-request').addEventListener('submit', handleNewRequest);
   document.getElementById('form-account-update').addEventListener('submit', handleAccountUpdate);
@@ -496,6 +501,11 @@ async function handleNewRequest(event) {
 
   if (!providerId || !serviceId || !preferredDate || !preferredTime || !location || !serviceMode || !description) {
     alert('Please select a provider, a service, and fill in all required fields.');
+    return;
+  }
+  const todayStr = new Date().toISOString().split('T')[0];
+  if (preferredDate < todayStr) {
+    alert('Cannot book a service for a past date. Please choose today or a future date.');
     return;
   }
 

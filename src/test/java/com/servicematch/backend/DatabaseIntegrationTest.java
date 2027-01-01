@@ -198,7 +198,13 @@ class DatabaseIntegrationTest {
                 new SearchRequest(null, "Home Services", "Hubballi", "1500", "2026-12-20", "Morning"));
         assertTrue(postVerify.stream().anyMatch(p -> p.id().equals(provAuth.providerId())));
 
-        // 7. Two customers request same date & time slot
+        // 7. Reject past-date booking; then two customers request same future date & time slot
+        ResponseEntity<?> pastBooking = requestController.create(new ServiceRequestInput(
+                provAuth.providerId(), null, provServices.get(0).id(), "Pipe Repair",
+                "2026-12-01", "Morning", "Hubballi", "On-site", "Past date test"),
+                authAs(cust1.id(), "customer"));
+        assertEquals(400, pastBooking.getStatusCode().value());
+
         ServiceRequest req1 = (ServiceRequest) requestController.create(new ServiceRequestInput(
                 provAuth.providerId(), null, provServices.get(0).id(), "Pipe Repair",
                 "2026-12-20", "Morning", "Hubballi", "On-site", "Fix kitchen tap"),

@@ -73,6 +73,9 @@ public class RequestController {
         } catch (Exception e) {
             return Auth.error(400, "preferredDate must be in YYYY-MM-DD format");
         }
+        if (preferredDate.isBefore(LocalDate.now())) {
+            return Auth.error(400, "Cannot book a service for a past date");
+        }
 
         String preferredTime;
         try {
